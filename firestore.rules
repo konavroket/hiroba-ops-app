@@ -1,0 +1,232 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ============================================================
+    // Global Hardened Primitives
+    // ============================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'konavroket@gmail.com'
+      );
+    }
+
+    function isEventMember(eventId) {
+      return exists(/databases/$(database)/documents/events/$(eventId)/members/$(request.auth.uid));
+    }
+
+    function isEventOwner(eventId) {
+      return exists(/databases/$(database)/documents/events/$(eventId)) &&
+        get(/databases/$(database)/documents/events/$(eventId)).data.ownerId == request.auth.uid;
+    }
+
+    // ============================================================
+    // Entity Validation Blueprints (Strict Schema + Bounds)
+    // ============================================================
+    function isValidEventWorkspace(data) {
+      return data.keys().hasAll(['name', 'unitCost', 'ownerId', 'joinCode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'unitCost', 'ownerId', 'joinCode', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.unitCost is int && data.unitCost >= 0 && data.unitCost <= 100000
+        && isValidId(data.ownerId)
+        && data.joinCode is string && data.joinCode.size() >= 4 && data.joinCode.size() <= 20
+        && data.joinCode.matches('^[A-Z0-9\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEventMember(data, memberUid) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'joinCode', 'joinedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'role', 'joinCode', 'joinedAt'])
+        && isValidId(data.uid) && data.uid == memberUid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.role is string && data.role in ['owner', 'staff']
+        && data.joinCode is string && data.joinCode.size() >= 4 && data.joinCode.size() <= 20
+        && data.joinCode.matches('^[A-Z0-9\\-]+$')
+        && data.joinedAt is timestamp;
+    }
+
+    function isValidOpsEntry(data, eventId) {
+      return data.keys().hasAll([
+          'eventId', 'sessionId', 'type', 'groups', 'children', 'adults',
+          'authorId', 'authorName', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'eventId', 'sessionId', 'type', 'groups', 'children', 'adults',
+          'authorId', 'authorName', 'createdAt'
+        ])
+        && isValidId(data.eventId) && data.eventId == eventId
+        && data.sessionId is string && data.sessionId in ['s1', 's2', 's3', 's4']
+        && data.type is string && data.type in ['reception', 'op_yes', 'op_no', 'tenant_food', 'tenant_retail']
+        && data.groups is int && data.groups >= 0 && data.groups <= 50
+        && (data.type != 'reception' || data.groups >= 1)
+        && data.children is int && data.children >= 0 && data.children <= 99
+        && data.adults is int && data.adults >= 0 && data.adults <= 99
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60
+        && data.createdAt is timestamp;
+    }
+
+    // ============================================================
+    // Collection: /admins/{uid} (Read-Only Admin Role Grants)
+    // ============================================================
+    match /admins/{uid} {
+      allow get: if isVerified() && isValidId(uid) && (uid == request.auth.uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // ============================================================
+    // Collection: /events/{eventId}
+    // ============================================================
+    match /events/{eventId} {
+      allow get: if isVerified() && isValidId(eventId) && (
+        (resource != null && existing().ownerId == request.auth.uid) ||
+        isEventMember(eventId) ||
+        isAdmin()
+      );
+
+      allow list: if isVerified() && (
+        resource.data.ownerId == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow create: if isVerified()
+        && isValidId(eventId)
+        && isValidEventWorkspace(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(eventId)
+        && isValidEventWorkspace(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'unitCost', 'joinCode', 'updatedAt'])
+          ) ||
+          (
+            existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'unitCost', 'joinCode', 'updatedAt'])
+          ) ||
+          (
+            isEventMember(eventId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['unitCost', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(eventId) && (
+        existing().ownerId == request.auth.uid ||
+        isAdmin()
+      );
+
+      // ============================================================
+      // Subcollection: /events/{eventId}/members/{memberUid}
+      // ============================================================
+      match /members/{memberUid} {
+        allow get: if isVerified() && isValidId(eventId) && isValidId(memberUid) && (
+          memberUid == request.auth.uid ||
+          isEventMember(eventId) ||
+          isEventOwner(eventId) ||
+          isAdmin()
+        );
+
+        allow list: if isVerified() && isValidId(eventId) && (
+          isEventMember(eventId) ||
+          isEventOwner(eventId) ||
+          isAdmin()
+        );
+
+        allow create: if isVerified()
+          && isValidId(eventId)
+          && isValidId(memberUid)
+          && isValidEventMember(incoming(), memberUid)
+          && memberUid == request.auth.uid
+          && incoming().joinedAt == request.time
+          && exists(/databases/$(database)/documents/events/$(eventId))
+          && incoming().joinCode == get(/databases/$(database)/documents/events/$(eventId)).data.joinCode
+          && (
+            (incoming().role == 'owner' && get(/databases/$(database)/documents/events/$(eventId)).data.ownerId == request.auth.uid) ||
+            incoming().role == 'staff'
+          );
+
+        allow update: if false;
+
+        allow delete: if isVerified() && isValidId(eventId) && isValidId(memberUid) && (
+          memberUid == request.auth.uid ||
+          isEventOwner(eventId) ||
+          isAdmin()
+        );
+      }
+
+      // ============================================================
+      // Subcollection: /events/{eventId}/entries/{entryId}
+      // ============================================================
+      match /entries/{entryId} {
+        allow get: if isVerified() && isValidId(eventId) && isValidId(entryId) && (
+          isEventMember(eventId) ||
+          isEventOwner(eventId) ||
+          isAdmin()
+        );
+
+        allow list: if isVerified() && isValidId(eventId)
+          && resource.data.eventId == eventId
+          && (
+            isEventMember(eventId) ||
+            isEventOwner(eventId) ||
+            isAdmin()
+          );
+
+        allow create: if isVerified()
+          && isValidId(eventId)
+          && isValidId(entryId)
+          && isValidOpsEntry(incoming(), eventId)
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/events/$(eventId))
+          && (
+            isEventMember(eventId) ||
+            isEventOwner(eventId) ||
+            isAdmin()
+          );
+
+        allow update: if false;
+
+        allow delete: if isVerified() && isValidId(eventId) && isValidId(entryId) && (
+          isEventMember(eventId) ||
+          isEventOwner(eventId) ||
+          isAdmin()
+        );
+      }
+    }
+  }
+}

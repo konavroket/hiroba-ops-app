@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "EventWorkspace": {
+      "title": "EventWorkspace",
+      "description": "Shared commercial facility event operation room for HIROBA Ops. multi-device synchronization",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the event workspace",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "unitCost": {
+          "type": "integer",
+          "description": "Material cost per group in JPY (default 1333)"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the staff member who created this event workspace",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "joinCode": {
+          "type": "string",
+          "description": "Short alphanumeric room join code shared with other booth devices",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace was last updated"
+        }
+      },
+      "required": ["name", "unitCost", "ownerId", "joinCode", "createdAt", "updatedAt"]
+    },
+    "EventMember": {
+      "title": "EventMember",
+      "description": "Authorized staff member belonging to an EventWorkspace (no PII stored)",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the staff member",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Short staff display name shown in sync info",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "role": {
+          "type": "string",
+          "description": "Workspace permission tier",
+          "enum": ["owner", "staff"]
+        },
+        "joinCode": {
+          "type": "string",
+          "description": "Room join code verified against parent workspace on join",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the member joined"
+        }
+      },
+      "required": ["uid", "displayName", "role", "joinCode", "joinedAt"]
+    },
+    "OpsEntry": {
+      "title": "OpsEntry",
+      "description": "Immutable event operation log record (reception, paid OP, or tenant coupon)",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "description": "Parent EventWorkspace document ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Event session slot identifier",
+          "enum": ["s1", "s2", "s3", "s4"]
+        },
+        "type": {
+          "type": "string",
+          "description": "Operation entry category",
+          "enum": ["reception", "op_yes", "op_no", "tenant_food", "tenant_retail"]
+        },
+        "groups": {
+          "type": "integer",
+          "description": "Number of reception groups (0 for non-reception entries, 1..50 for reception)"
+        },
+        "children": {
+          "type": "integer",
+          "description": "Number of children (0..99)"
+        },
+        "adults": {
+          "type": "integer",
+          "description": "Number of guardians/adults (0..99)"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the staff member who recorded this entry",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the recording staff member",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this entry was created"
+        }
+      },
+      "required": [
+        "eventId",
+        "sessionId",
+        "type",
+        "groups",
+        "children",
+        "adults",
+        "authorId",
+        "authorName",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed administrator grant document",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Admin UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/EventWorkspace" },
+      "description": "Shared event workspace documents containing room name, material unit cost, and join code"
+    },
+    "/events/{eventId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/EventMember" },
+      "description": "Authorized staff members for an event workspace"
+    },
+    "/events/{eventId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/OpsEntry" },
+      "description": "Immutable real-time operations entries synchronized across all booth devices"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Read-only administrator role lookup collection"
+    }
+  }
+}

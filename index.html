@@ -1,0 +1,4075 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>HIROBA Ops. — 灯りの音楽祭 運営カウンター</title>
+    <meta
+      name="description"
+      content="商業施設イベント「灯りの音楽祭」向け・オフライン対応の受付・定員判定・有料OP・テナント半券・材料費集計オペレーションツール"
+    />
+    <meta property="og:title" content="HIROBA Ops. — 灯りの音楽祭 運営カウンター" />
+    <meta
+      property="og:description"
+      content="商業施設イベント「灯りの音楽祭」向け・オフライン対応の受付・定員判定・有料OP・テナント半券・材料費集計オペレーションツール"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        /* Twilight Starry Night Canvas ("灯りの音楽祭") */
+        --sky-deep: #0e172b;
+        --sky-mid: #162442;
+        --sky-soft: #1d2f54;
+
+        /* High-Legibility Operational Surfaces */
+        --surface: #ffffff;
+        --surface-subtle: #f5f7fb;
+        --surface-muted: #edf1f8;
+        --border: #dfe5f0;
+        --border-strong: #c8d2e3;
+
+        /* Text Hierarchy (WCAG AAA/AA on white) */
+        --ink: #0f172a;
+        --ink-secondary: #334155;
+        --ink-muted: #5b6980;
+        --ink-on-dark: #f8fafc;
+        --ink-on-dark-muted: #b9c8e3;
+
+        /* Brand & Action Palette */
+        --primary: #1b3668;
+        --primary-hover: #13284f;
+        --primary-soft: #e9effa;
+        --lantern: #c98617;
+        --lantern-bright: #f5c85b;
+        --lantern-soft: #fef6e4;
+
+        /* Semantic Status Colors (Always paired with Icon + Label) */
+        --ok-bg: #ecfdf5;
+        --ok-border: #86efac;
+        --ok-bar: #059669;
+        --ok-ink: #065f46;
+
+        --caution-bg: #fffbeb;
+        --caution-border: #f59e0b;
+        --caution-bar: #d97706;
+        --caution-ink: #92400e;
+
+        --danger-bg: #fef2f2;
+        --danger-border: #ef4444;
+        --danger-bar: #dc2626;
+        --danger-ink: #991b1b;
+
+        /* Session Segments for 120-Group Buffer */
+        --s1-color: #2563eb;
+        --s2-color: #0d9488;
+        --s3-color: #d97706;
+        --s4-color: #7c3aed;
+
+        /* Geometry & Motion */
+        --radius-card: 20px;
+        --radius-inner: 14px;
+        --radius-btn: 12px;
+        --shadow-card: 0 12px 30px rgba(4, 10, 24, 0.26);
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+        --font-sans: "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo",
+          -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--ink);
+        line-height: 1.5;
+        background-color: var(--sky-deep);
+        /* Subtle multi-layer starry night pattern for "灯りの音楽祭" */
+        background-image:
+          radial-gradient(ellipse 90% 42% at 50% -8%, rgba(245, 200, 91, 0.16), transparent 65%),
+          radial-gradient(ellipse 60% 35% at 88% 12%, rgba(125, 168, 255, 0.12), transparent 60%),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none'%3E%3Cpath d='M36 22 L38 30 L46 32 L38 34 L36 42 L34 34 L26 32 L34 30 Z' fill='%23f6d98a' fill-opacity='0.22'/%3E%3Cpath d='M188 54 L189.5 60 L195.5 61.5 L189.5 63 L188 69 L186.5 63 L180.5 61.5 L186.5 60 Z' fill='%23e8f0ff' fill-opacity='0.2'/%3E%3Cpath d='M118 148 L120.5 157 L129.5 159.5 L120.5 162 L118 171 L115.5 162 L106.5 159.5 L115.5 157 Z' fill='%23f6d98a' fill-opacity='0.18'/%3E%3Cpath d='M210 198 L211.2 202.5 L215.7 203.7 L211.2 204.9 L210 209.4 L208.8 204.9 L204.3 203.7 L208.8 202.5 Z' fill='%23e8f0ff' fill-opacity='0.18'/%3E%3Cpath d='M48 186 L49.4 191 L54.4 192.4 L49.4 193.8 L48 198.8 L46.6 193.8 L41.6 192.4 L46.6 191 Z' fill='%23e8f0ff' fill-opacity='0.15'/%3E%3Ccircle cx='92' cy='40' r='1.3' fill='%23ffffff' fill-opacity='0.22'/%3E%3Ccircle cx='146' cy='86' r='1.5' fill='%23f6d98a' fill-opacity='0.24'/%3E%3Ccircle cx='24' cy='112' r='1.2' fill='%23ffffff' fill-opacity='0.18'/%3E%3Ccircle cx='78' cy='102' r='1' fill='%23e8f0ff' fill-opacity='0.18'/%3E%3Ccircle cx='216' cy='124' r='1.4' fill='%23f6d98a' fill-opacity='0.2'/%3E%3Ccircle cx='158' cy='214' r='1.2' fill='%23ffffff' fill-opacity='0.2'/%3E%3Ccircle cx='96' cy='224' r='1.1' fill='%23f6d98a' fill-opacity='0.17'/%3E%3Ccircle cx='14' cy='220' r='1' fill='%23ffffff' fill-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E"),
+          linear-gradient(168deg, var(--sky-deep) 0%, var(--sky-mid) 52%, #111c34 100%);
+        background-attachment: fixed;
+      }
+
+      /* Tabular numbers everywhere */
+      .num {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+      }
+
+      /* Base Button Discipline: min 48px touch target + tactile 3D push-down */
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+        color: inherit;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        transition:
+          transform 100ms var(--ease),
+          background-color 140ms var(--ease),
+          border-color 140ms var(--ease),
+          box-shadow 100ms var(--ease),
+          filter 140ms var(--ease),
+          opacity 140ms var(--ease);
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-1px);
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(4px);
+      }
+
+      button:disabled {
+        opacity: 0.44;
+        cursor: not-allowed;
+        box-shadow: none !important;
+        transform: none !important;
+      }
+
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--lantern-bright);
+        outline-offset: 2px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+
+      .app-shell {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px 14px 56px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      @media (min-width: 768px) {
+        .app-shell {
+          padding: 20px 24px 64px;
+          gap: 22px;
+        }
+      }
+
+      /* Top Brand Header */
+      .top-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px 20px;
+        padding: 4px 2px;
+      }
+
+      .brand-zone {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #2d4680 0%, #17274a 100%);
+        border: 1px solid rgba(245, 200, 91, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.35),
+          0 4px 0 #0b1429,
+          0 8px 18px rgba(0, 0, 0, 0.4);
+      }
+
+      .brand-title-wrap {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-size: clamp(1.5rem, 2.8vw, 2rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-on-dark);
+        line-height: 1.1;
+        white-space: nowrap;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      }
+
+      .brand-title .dot {
+        color: var(--lantern-bright);
+      }
+
+      .brand-sub {
+        font-size: 0.85rem;
+        color: var(--ink-on-dark-muted);
+        white-space: nowrap;
+      }
+
+      .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn-header {
+        min-height: 48px;
+        padding: 0 18px;
+        border-radius: var(--radius-btn);
+        font-size: 0.875rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        margin-bottom: 4px;
+      }
+
+      .btn-header-ghost {
+        background: linear-gradient(180deg, #334a78 0%, #1f3259 100%);
+        border: 1px solid rgba(255, 255, 255, 0.34);
+        color: var(--ink-on-dark);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.32),
+          0 6px 0 #091124,
+          0 10px 18px rgba(0, 0, 0, 0.42);
+      }
+
+      .btn-header-ghost:hover:not(:disabled) {
+        background: linear-gradient(180deg, #3d578a 0%, #263c6b 100%);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.38),
+          0 7px 0 #091124,
+          0 12px 22px rgba(0, 0, 0, 0.46);
+      }
+
+      .btn-header-ghost:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.2),
+          0 1px 0 #091124,
+          0 2px 5px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-header-danger {
+        background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+        border: 1px solid #fca5a5;
+        color: #ffffff;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 230, 230, 0.4),
+          0 6px 0 #4c0909,
+          0 10px 18px rgba(0, 0, 0, 0.42);
+      }
+
+      .btn-header-danger:hover:not(:disabled) {
+        filter: brightness(1.07);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 230, 230, 0.46),
+          0 7px 0 #4c0909,
+          0 12px 22px rgba(0, 0, 0, 0.46);
+      }
+
+      .btn-header-danger:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 220, 220, 0.22),
+          0 1px 0 #4c0909,
+          0 2px 5px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-header-csv {
+        background: linear-gradient(180deg, #fce596 0%, #eba928 100%);
+        color: #1c1303;
+        border: 1px solid #fff2bf;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.82),
+          0 6px 0 #93640a,
+          0 10px 20px rgba(0, 0, 0, 0.42);
+      }
+
+      .btn-header-csv:hover:not(:disabled) {
+        filter: brightness(1.05);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.88),
+          0 7px 0 #93640a,
+          0 13px 24px rgba(0, 0, 0, 0.46);
+      }
+
+      .btn-header-csv:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.5),
+          0 1px 0 #93640a,
+          0 2px 6px rgba(0, 0, 0, 0.28);
+      }
+
+      .btn-header-pdf {
+        background: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 100%);
+        color: #0c2b47;
+        border: 1px solid #f0f9ff;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.88),
+          0 6px 0 #0369a1,
+          0 10px 20px rgba(0, 0, 0, 0.42);
+      }
+
+      .btn-header-pdf:hover:not(:disabled) {
+        filter: brightness(1.04);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.94),
+          0 7px 0 #0369a1,
+          0 13px 24px rgba(0, 0, 0, 0.46);
+      }
+
+      .btn-header-pdf:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          0 1px 0 #0369a1,
+          0 2px 6px rgba(0, 0, 0, 0.28);
+      }
+
+      /* Calm Flush Display Plate Cards (Clearly distinct from pushable 3D buttons) */
+      .card {
+        background: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: var(--radius-card);
+        box-shadow: 0 12px 30px rgba(4, 10, 24, 0.26);
+        padding: 20px;
+      }
+
+      @media (min-width: 768px) {
+        .card {
+          padding: 24px;
+        }
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .card-title-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .card-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--primary-soft);
+        border: 1px solid #d5e2f7;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .card-kicker {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+        line-height: 1.2;
+      }
+
+      .card-title {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--ink);
+        line-height: 1.25;
+      }
+
+      .divider {
+        height: 2px;
+        background: linear-gradient(180deg, #d7e0ee 0%, #ffffff 100%);
+        margin: 18px 0;
+        border: none;
+        border-radius: 999px;
+      }
+
+      /* Common Top: 4 Session Tabs (High-Relief 3D Push Keys) + Flush Buffer Readout */
+      .session-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        padding-bottom: 4px;
+      }
+
+      @media (min-width: 820px) {
+        .session-tabs {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .session-tab {
+        min-height: 72px;
+        padding: 11px 14px;
+        border-radius: var(--radius-inner);
+        background: linear-gradient(180deg, #ffffff 0%, #e5ecf7 100%);
+        border: 1px solid #aebfd8;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        position: relative;
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 6px 0 #95a8c6,
+          0 10px 18px rgba(15, 23, 42, 0.14);
+      }
+
+      .session-tab:hover {
+        background: linear-gradient(180deg, #ffffff 0%, #dce6f6 100%);
+        border-color: #93a9ca;
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 7px 0 #95a8c6,
+          0 12px 22px rgba(15, 23, 42, 0.18);
+      }
+
+      .session-tab:active {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.7),
+          0 1px 0 #95a8c6,
+          0 2px 4px rgba(15, 23, 42, 0.1);
+      }
+
+      .session-tab.is-active {
+        background: linear-gradient(180deg, #2d559e 0%, #152d5c 100%);
+        border: 1px solid #4874c4;
+        border-top: 2px solid var(--lantern-bright);
+        color: #ffffff;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.36),
+          0 6px 0 #091530,
+          0 12px 24px rgba(13, 30, 66, 0.38);
+      }
+
+      .session-tab.is-active:hover {
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.42),
+          0 7px 0 #091530,
+          0 14px 26px rgba(13, 30, 66, 0.42);
+      }
+
+      .session-tab.is-active:active {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.2),
+          0 1px 0 #091530,
+          0 3px 6px rgba(13, 30, 66, 0.28);
+      }
+
+      .session-tab-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .session-tab-date {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+
+      .session-tab.is-active .session-tab-date {
+        color: var(--lantern-bright);
+      }
+
+      .session-tab-part {
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+
+      .session-tab.is-active .session-tab-part {
+        color: #ffffff;
+      }
+
+      .session-tab-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 2px;
+      }
+
+      .session-tab-count {
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: var(--ink-secondary);
+      }
+
+      .session-tab.is-active .session-tab-count {
+        color: #e6eefc;
+      }
+
+      /* Flush Semantic Status Badges (Read-only) */
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 7px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .status-badge.is-ok {
+        background: var(--ok-bg);
+        color: var(--ok-ink);
+        border: 1px solid var(--ok-border);
+      }
+
+      .status-badge.is-caution {
+        background: var(--caution-bg);
+        color: var(--caution-ink);
+        border: 1px solid var(--caution-border);
+      }
+
+      .status-badge.is-danger {
+        background: var(--danger-bg);
+        color: var(--danger-ink);
+        border: 1px solid var(--danger-border);
+      }
+
+      /* 120-Group Buffer Readout Plate (Flush/Recessed) */
+      .buffer-block {
+        margin-top: 18px;
+        padding: 15px 16px;
+        border-radius: var(--radius-inner);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .buffer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .buffer-label-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .buffer-title {
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .buffer-sub {
+        font-size: 0.82rem;
+        color: var(--ink-muted);
+      }
+
+      .buffer-hero {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .buffer-remaining {
+        font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+        font-weight: 900;
+        color: var(--primary);
+        line-height: 1.1;
+      }
+
+      .buffer-remaining.is-caution {
+        color: var(--caution-ink);
+      }
+
+      .buffer-remaining.is-danger {
+        color: var(--danger-ink);
+      }
+
+      .buffer-denom {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      /* Recessed 3D Gauge Wells */
+      .stacked-bar {
+        width: 100%;
+        height: 20px;
+        border-radius: 999px;
+        background: #dce3f0;
+        border: 1px solid #c3cee2;
+        box-shadow:
+          inset 0 2px 5px rgba(15, 23, 42, 0.18),
+          0 1px 0 rgba(255, 255, 255, 0.85);
+        overflow: hidden;
+        display: flex;
+        position: relative;
+      }
+
+      .stacked-seg {
+        height: 100%;
+        transition: width 220ms var(--ease);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.35),
+          inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+      }
+
+      .buffer-legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+
+      .legend-items {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+
+      .legend-swatch {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        flex-shrink: 0;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.45),
+          0 1px 2px rgba(0, 0, 0, 0.2);
+      }
+
+      /* Main 2-Column Operations Grid (Group 1 + Group 2) */
+      .ops-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      @media (min-width: 960px) {
+        .ops-grid {
+          grid-template-columns: 1.04fr 0.96fr;
+          gap: 22px;
+        }
+      }
+
+      /* Group 1: Reception Steppers & Material Cost */
+      .stepper-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .stepper-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 14px 14px;
+        border-radius: var(--radius-inner);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
+      }
+
+      .stepper-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .stepper-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .stepper-label {
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: var(--ink);
+        line-height: 1.2;
+      }
+
+      .stepper-hint {
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+      }
+
+      .stepper-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      /* High-Relief 3D Hardware Stepper Keys */
+      .btn-step {
+        width: 54px;
+        height: 54px;
+        min-width: 54px;
+        min-height: 54px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.65rem;
+        font-weight: 900;
+      }
+
+      .btn-step-minus {
+        background: linear-gradient(180deg, #ffffff 0%, #dfe7f4 100%);
+        border: 1px solid #a7b8d4;
+        color: var(--ink);
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 6px 0 #8a9db9,
+          0 10px 16px rgba(15, 23, 42, 0.16);
+      }
+
+      .btn-step-minus:hover:not(:disabled) {
+        background: linear-gradient(180deg, #ffffff 0%, #d4dff2 100%);
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 7px 0 #8a9db9,
+          0 12px 20px rgba(15, 23, 42, 0.2);
+      }
+
+      .btn-step-minus:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.7),
+          0 1px 0 #8a9db9,
+          0 2px 4px rgba(15, 23, 42, 0.12);
+      }
+
+      .btn-step-plus {
+        background: linear-gradient(180deg, #345fb0 0%, #173164 100%);
+        border: 1px solid #4e7cd0;
+        color: #ffffff;
+        box-shadow:
+          inset 0 2px 1px rgba(255, 255, 255, 0.44),
+          0 6px 0 #091530,
+          0 11px 20px rgba(17, 38, 82, 0.36);
+      }
+
+      .btn-step-plus:hover:not(:disabled) {
+        background: linear-gradient(180deg, #3c6bc2 0%, #1c3a75 100%);
+        box-shadow:
+          inset 0 2px 1px rgba(255, 255, 255, 0.5),
+          0 7px 0 #091530,
+          0 13px 24px rgba(17, 38, 82, 0.42);
+      }
+
+      .btn-step-plus:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.24),
+          0 1px 0 #091530,
+          0 2px 5px rgba(17, 38, 82, 0.24);
+      }
+
+      /* Recessed Digital Counter Window */
+      .stepper-val {
+        min-width: 60px;
+        height: 48px;
+        padding: 0 8px;
+        border-radius: 10px;
+        background: linear-gradient(180deg, #e2e9f5 0%, #f8faff 100%);
+        border: 1px solid #c3cfe3;
+        box-shadow:
+          inset 0 2px 5px rgba(15, 23, 42, 0.16),
+          0 1px 0 rgba(255, 255, 255, 0.9);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        font-weight: 900;
+        color: var(--ink);
+        line-height: 1;
+      }
+
+      /* Flagship High-Relief 3D Console Register Switch (Orchid Purple) */
+      .btn-register {
+        margin-top: 16px;
+        margin-bottom: 8px;
+        width: 100%;
+        min-height: 64px;
+        padding: 13px 20px;
+        border-radius: 15px;
+        background: linear-gradient(180deg, #b823c7 0%, #7c1682 100%);
+        border: 1px solid #e580f0;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow:
+          inset 0 2px 1px rgba(255, 232, 255, 0.52),
+          0 7px 0 #4a0a4e,
+          0 14px 28px rgba(112, 26, 117, 0.38);
+      }
+
+      .btn-register:hover:not(:disabled) {
+        background: linear-gradient(180deg, #c62dd6 0%, #8b1a91 100%);
+        box-shadow:
+          inset 0 2px 1px rgba(255, 238, 255, 0.58),
+          0 8px 0 #4a0a4e,
+          0 17px 32px rgba(112, 26, 117, 0.44);
+      }
+
+      .btn-register:active:not(:disabled) {
+        transform: translateY(6px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 225, 255, 0.28),
+          0 1px 0 #4a0a4e,
+          0 3px 8px rgba(112, 26, 117, 0.28);
+      }
+
+      .btn-register-main {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.08rem;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .btn-register-preview {
+        font-size: 0.84rem;
+        font-weight: 800;
+        color: #fde68a;
+        text-align: right;
+      }
+
+      /* Material Cost Section */
+      .cost-config-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .cost-input-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .cost-label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+      }
+
+      .unit-input-wrap {
+        display: inline-flex;
+        align-items: center;
+        background: linear-gradient(180deg, #e8eef8 0%, #ffffff 100%);
+        border: 1px solid #bcc9df;
+        border-top: 2px solid #aab9d3;
+        border-radius: 10px;
+        padding: 0 10px;
+        min-height: 48px;
+        box-shadow:
+          inset 0 2px 4px rgba(15, 23, 42, 0.12),
+          0 1px 0 rgba(255, 255, 255, 0.9);
+      }
+
+      .unit-input-wrap span {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .unit-input {
+        width: 82px;
+        border: none;
+        background: transparent;
+        font-family: inherit;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--ink);
+        text-align: right;
+        padding: 6px 4px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .btn-subtle {
+        min-height: 48px;
+        padding: 0 15px;
+        border-radius: 11px;
+        background: linear-gradient(180deg, #ffffff 0%, #dfe7f4 100%);
+        border: 1px solid #aebfd8;
+        color: var(--ink-secondary);
+        font-size: 0.82rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        margin-bottom: 4px;
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 5px 0 #95a8c6,
+          0 8px 14px rgba(15, 23, 42, 0.12);
+      }
+
+      .btn-subtle:hover:not(:disabled) {
+        background: linear-gradient(180deg, #ffffff 0%, #d4dff2 100%);
+        color: var(--ink);
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 6px 0 #95a8c6,
+          0 10px 18px rgba(15, 23, 42, 0.16);
+      }
+
+      .btn-subtle:active:not(:disabled) {
+        transform: translateY(4px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.7),
+          0 1px 0 #95a8c6,
+          0 2px 4px rgba(15, 23, 42, 0.1);
+      }
+
+      .cost-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      @media (max-width: 520px) {
+        .cost-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Flush Read-Only Metric Plates */
+      .cost-cell {
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .cost-cell.is-highlight {
+        background: var(--primary-soft);
+        border-color: #c5d6f3;
+      }
+
+      .cost-cell-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .cost-cell-val {
+        font-size: 1.22rem;
+        font-weight: 900;
+        color: var(--ink);
+        line-height: 1.2;
+      }
+
+      .cost-cell-sub {
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+      }
+
+      /* Group 2: Capacity判定 (25組) & Read-Only Semantic Alert Panel */
+      .capacity-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-width: 2px;
+        transition: border-color 200ms var(--ease);
+      }
+
+      .capacity-card.stage-ok {
+        border-color: var(--ok-border);
+      }
+
+      .capacity-card.stage-caution {
+        border-color: var(--caution-border);
+      }
+
+      .capacity-card.stage-danger {
+        border-color: var(--danger-border);
+      }
+
+      .stage-banner {
+        border-radius: var(--radius-inner);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        border: 1px solid transparent;
+        box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
+      }
+
+      .stage-banner.stage-ok {
+        background: var(--ok-bg);
+        border-color: var(--ok-border);
+        color: var(--ok-ink);
+      }
+
+      .stage-banner.stage-caution {
+        background: var(--caution-bg);
+        border-color: var(--caution-border);
+        color: var(--caution-ink);
+      }
+
+      .stage-banner.stage-danger {
+        background: var(--danger-bg);
+        border-color: var(--danger-border);
+        color: var(--danger-ink);
+      }
+
+      .stage-banner-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .stage-status-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1.05rem;
+        font-weight: 900;
+      }
+
+      .stage-metrics {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+      }
+
+      .stage-big-remaining {
+        font-size: clamp(2rem, 3.8vw, 2.75rem);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+
+      .stage-current-count {
+        font-size: 1.15rem;
+        font-weight: 800;
+        opacity: 0.9;
+      }
+
+      .stage-headcount {
+        font-size: 0.84rem;
+        font-weight: 700;
+        opacity: 0.88;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+      }
+
+      /* Threshold Progress Bar (Recessed 3D Channel + Glossy Fill) */
+      .gauge-wrap {
+        margin: 18px 0 14px;
+      }
+
+      .gauge-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+        margin-bottom: 6px;
+      }
+
+      .gauge-track {
+        position: relative;
+        height: 24px;
+        border-radius: 999px;
+        background: #dce3f0;
+        border: 1px solid #c3cee2;
+        box-shadow:
+          inset 0 2px 5px rgba(15, 23, 42, 0.18),
+          0 1px 0 rgba(255, 255, 255, 0.85);
+        overflow: hidden;
+      }
+
+      .gauge-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 220ms var(--ease), background-color 200ms var(--ease);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.38),
+          inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+      }
+
+      .gauge-fill.stage-ok {
+        background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      }
+
+      .gauge-fill.stage-caution {
+        background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      }
+
+      .gauge-fill.stage-danger {
+        background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      }
+
+      .gauge-marker {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: #b45309;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65);
+        z-index: 2;
+      }
+
+      .gauge-scale {
+        position: relative;
+        height: 22px;
+        margin-top: 5px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .gauge-tick {
+        position: absolute;
+        top: 0;
+        white-space: nowrap;
+      }
+
+      .gauge-tick.tick-caution {
+        color: var(--caution-ink);
+        font-weight: 800;
+        transform: translateX(-50%);
+      }
+
+      .gauge-tick.tick-end {
+        right: 0;
+      }
+
+      /* Next Action Directive Panel (Flush Read-Only) */
+      .action-box {
+        border-radius: var(--radius-inner);
+        padding: 14px 16px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      .action-box.stage-caution {
+        background: #fff8dc;
+        border-color: var(--caution-border);
+      }
+
+      .action-box.stage-danger {
+        background: #fee2e2;
+        border-color: var(--danger-border);
+      }
+
+      .action-box-title {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--ink-muted);
+        margin-bottom: 3px;
+      }
+
+      .action-box.stage-caution .action-box-title {
+        color: var(--caution-ink);
+      }
+
+      .action-box.stage-danger .action-box-title {
+        color: var(--danger-ink);
+      }
+
+      .action-box-text {
+        margin: 0;
+        font-size: 0.96rem;
+        font-weight: 800;
+        color: var(--ink);
+        line-height: 1.5;
+      }
+
+      .action-box.stage-danger .action-box-text {
+        color: #7f1d1d;
+      }
+
+      /* Mini 4-Session Capacity Matrix inside Group 2 */
+      .mini-sessions {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px 14px;
+      }
+
+      .mini-session-item {
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .mini-session-head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+      }
+
+      .mini-bar-track {
+        height: 8px;
+        border-radius: 999px;
+        background: #dce3f0;
+        box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.18);
+        overflow: hidden;
+      }
+
+      .mini-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 200ms var(--ease);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      }
+
+      /* Group 3: Paid OP + Tenant Coupons */
+      .group3-split {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      @media (min-width: 960px) {
+        .group3-split {
+          grid-template-columns: 1fr 1fr;
+          gap: 28px;
+          position: relative;
+        }
+
+        .group3-split::after {
+          content: "";
+          position: absolute;
+          top: 4px;
+          bottom: 4px;
+          left: 50%;
+          width: 2px;
+          background: linear-gradient(90deg, #d7e0ee 0%, #ffffff 100%);
+        }
+      }
+
+      .subpanel {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .subpanel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .subpanel-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--ink);
+        margin: 0;
+      }
+
+      .tap-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      /* High-Relief 3D Color-Coded Push Switches */
+      .btn-tap-big {
+        min-height: 68px;
+        padding: 11px 14px;
+        border-radius: 15px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        text-align: center;
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+
+      .btn-tap-big .tap-main {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 1rem;
+      }
+
+      .btn-tap-big .tap-sub {
+        font-size: 0.76rem;
+        font-weight: 700;
+        opacity: 0.92;
+      }
+
+      .btn-op-yes {
+        background: linear-gradient(180deg, #eb8610 0%, #a54806 100%);
+        color: #ffffff;
+        border: 1px solid #fbbf24;
+        box-shadow:
+          inset 0 2px 1px rgba(255, 245, 210, 0.5),
+          0 7px 0 #5e2703,
+          0 13px 24px rgba(133, 56, 8, 0.36);
+      }
+
+      .btn-op-yes:hover {
+        filter: brightness(1.06);
+        box-shadow:
+          inset 0 2px 1px rgba(255, 245, 210, 0.56),
+          0 8px 0 #5e2703,
+          0 16px 28px rgba(133, 56, 8, 0.42);
+      }
+
+      .btn-op-yes:active {
+        transform: translateY(6px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 240, 200, 0.25),
+          0 1px 0 #5e2703,
+          0 3px 6px rgba(133, 56, 8, 0.26);
+      }
+
+      .btn-op-no {
+        background: linear-gradient(180deg, #ffffff 0%, #dfe7f4 100%);
+        color: var(--ink);
+        border: 1px solid #a9bad6;
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 7px 0 #8c9eb9,
+          0 12px 20px rgba(15, 23, 42, 0.16);
+      }
+
+      .btn-op-no:hover {
+        background: linear-gradient(180deg, #ffffff 0%, #d4dff2 100%);
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 8px 0 #8c9eb9,
+          0 14px 24px rgba(15, 23, 42, 0.2);
+      }
+
+      .btn-op-no:active {
+        transform: translateY(6px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.7),
+          0 1px 0 #8c9eb9,
+          0 2px 5px rgba(15, 23, 42, 0.1);
+      }
+
+      .btn-tenant-food {
+        background: linear-gradient(180deg, #16a699 0%, #0b5f58 100%);
+        color: #ffffff;
+        border: 1px solid #3dd4c5;
+        box-shadow:
+          inset 0 2px 1px rgba(225, 255, 250, 0.46),
+          0 7px 0 #053532,
+          0 13px 24px rgba(11, 95, 88, 0.36);
+      }
+
+      .btn-tenant-food:hover {
+        filter: brightness(1.06);
+        box-shadow:
+          inset 0 2px 1px rgba(225, 255, 250, 0.52),
+          0 8px 0 #053532,
+          0 16px 28px rgba(11, 95, 88, 0.42);
+      }
+
+      .btn-tenant-food:active {
+        transform: translateY(6px);
+        box-shadow:
+          inset 0 1px 0 rgba(220, 255, 250, 0.24),
+          0 1px 0 #053532,
+          0 3px 6px rgba(11, 95, 88, 0.26);
+      }
+
+      .btn-tenant-retail {
+        background: linear-gradient(180deg, #5c52eb 0%, #3429a3 100%);
+        color: #ffffff;
+        border: 1px solid #847cf7;
+        box-shadow:
+          inset 0 2px 1px rgba(235, 232, 255, 0.46),
+          0 7px 0 #1d1666,
+          0 13px 24px rgba(52, 41, 163, 0.36);
+      }
+
+      .btn-tenant-retail:hover {
+        filter: brightness(1.06);
+        box-shadow:
+          inset 0 2px 1px rgba(235, 232, 255, 0.52),
+          0 8px 0 #1d1666,
+          0 16px 28px rgba(52, 41, 163, 0.42);
+      }
+
+      .btn-tenant-retail:active {
+        transform: translateY(6px);
+        box-shadow:
+          inset 0 1px 0 rgba(235, 232, 255, 0.24),
+          0 1px 0 #1d1666,
+          0 3px 6px rgba(52, 41, 163, 0.26);
+      }
+
+      .adjust-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .kpi-row-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      @media (max-width: 520px) {
+        .kpi-row-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Flush Read-Only KPI Plates */
+      .kpi-tile {
+        padding: 11px 12px;
+        border-radius: 12px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .kpi-tile-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .kpi-tile-val {
+        font-size: 1.25rem;
+        font-weight: 900;
+        color: var(--ink);
+        line-height: 1.2;
+      }
+
+      .kpi-tile-sub {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+      }
+
+      /* Ratio Bar Infographic (Recessed Channel) */
+      .ratio-block {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .ratio-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+      }
+
+      .ratio-track {
+        height: 16px;
+        border-radius: 999px;
+        background: #dce3f0;
+        border: 1px solid #c3cee2;
+        box-shadow:
+          inset 0 2px 4px rgba(15, 23, 42, 0.16),
+          0 1px 0 rgba(255, 255, 255, 0.85);
+        overflow: hidden;
+        display: flex;
+      }
+
+      .ratio-fill-a,
+      .ratio-fill-b {
+        height: 100%;
+        transition: width 220ms var(--ease);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.35),
+          inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+      }
+
+      /* Flush Tenant Alert Strip (Read-Only) */
+      .inline-alert {
+        border-radius: 12px;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 0.86rem;
+        font-weight: 800;
+        border: 1px solid transparent;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      .inline-alert.stage-ok {
+        background: var(--ok-bg);
+        border-color: var(--ok-border);
+        color: var(--ok-ink);
+      }
+
+      .inline-alert.stage-caution {
+        background: var(--caution-bg);
+        border-color: var(--caution-border);
+        color: var(--caution-ink);
+      }
+
+      .inline-alert.stage-danger {
+        background: var(--danger-bg);
+        border-color: var(--danger-border);
+        color: var(--danger-ink);
+      }
+
+      .inline-alert-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Flush Gold-Tinted Revenue Readout */
+      .rev-strip {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--lantern-soft);
+        border: 1px solid #f0d394;
+        box-shadow: inset 0 1px 2px rgba(146, 98, 14, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+      }
+
+      .rev-title {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: #7c4d08;
+      }
+
+      .rev-formula {
+        font-size: 0.74rem;
+        color: #8c6222;
+      }
+
+      .rev-amount {
+        font-size: 1.45rem;
+        font-weight: 900;
+        color: #5c3704;
+      }
+
+      /* History Section */
+      .history-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      /* Recessed Segmented Tray + Raised Keycap */
+      .segmented {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 5px;
+        background: #dfe6f3;
+        border-radius: 13px;
+        border: 1px solid #c4d0e4;
+        box-shadow:
+          inset 0 2px 4px rgba(15, 23, 42, 0.12),
+          0 1px 0 rgba(255, 255, 255, 0.85);
+      }
+
+      .seg-btn {
+        min-height: 48px;
+        padding: 0 14px;
+        border-radius: 9px;
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: var(--ink-secondary);
+        white-space: nowrap;
+        margin-bottom: 2px;
+      }
+
+      .seg-btn:hover:not(.is-active) {
+        background: rgba(255, 255, 255, 0.65);
+        color: var(--ink);
+        box-shadow: 0 2px 0 #c2cfe2;
+      }
+
+      .seg-btn.is-active {
+        background: linear-gradient(180deg, #ffffff 0%, #e7eef9 100%);
+        color: var(--primary);
+        border: 1px solid #b3c4de;
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 4px 0 #93a7c5,
+          0 6px 10px rgba(15, 23, 42, 0.12);
+      }
+
+      .seg-btn.is-active:active {
+        transform: translateY(3px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.7),
+          0 1px 0 #93a7c5;
+      }
+
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        border-top: 1px solid var(--border);
+      }
+
+      .history-row {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 4px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .history-time {
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+
+      .history-body {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        min-width: 0;
+      }
+
+      .type-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 7px;
+        font-size: 0.76rem;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .type-tag.t-reception {
+        background: var(--primary-soft);
+        color: var(--primary);
+      }
+
+      .type-tag.t-op-yes {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .type-tag.t-op-no {
+        background: var(--surface-muted);
+        color: var(--ink-secondary);
+      }
+
+      .type-tag.t-food {
+        background: #ccfbf1;
+        color: #115e59;
+      }
+
+      .type-tag.t-retail {
+        background: #e0e7ff;
+        color: #3730a3;
+      }
+
+      .history-session {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+
+      .history-detail {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .btn-row-del {
+        min-width: 48px;
+        min-height: 48px;
+        padding: 0 14px;
+        border-radius: 11px;
+        border: 1px solid #e3a3a3;
+        background: linear-gradient(180deg, #ffffff 0%, #fde6e6 100%);
+        color: var(--danger-ink);
+        font-size: 0.82rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        white-space: nowrap;
+        margin-bottom: 4px;
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 5px 0 #c97d7d,
+          0 8px 14px rgba(185, 28, 28, 0.14);
+      }
+
+      .btn-row-del:hover {
+        background: linear-gradient(180deg, #fff5f5 0%, #fcd8d8 100%);
+        border-color: var(--danger-border);
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 6px 0 #c97d7d,
+          0 10px 18px rgba(185, 28, 28, 0.18);
+      }
+
+      .btn-row-del:active {
+        transform: translateY(4px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.7),
+          0 1px 0 #c97d7d;
+      }
+
+      .empty-state {
+        padding: 36px 16px;
+        text-align: center;
+        color: var(--ink-muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .empty-state-title {
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: var(--ink-secondary);
+      }
+
+      .empty-state-sub {
+        font-size: 0.84rem;
+      }
+
+      /* Custom 3D Confirmation Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(8, 15, 32, 0.74);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 160ms var(--ease);
+      }
+
+      .modal-backdrop.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal-dialog {
+        width: 100%;
+        max-width: 460px;
+        background: linear-gradient(180deg, #ffffff 0%, #f5f8fd 100%);
+        border: 1px solid #d5dfef;
+        border-bottom: 5px solid #b5c3da;
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.98),
+          0 26px 60px rgba(0, 0, 0, 0.48);
+        transform: translateY(10px) scale(0.98);
+        transition: transform 180ms var(--ease);
+      }
+
+      .modal-backdrop.is-open .modal-dialog {
+        transform: translateY(0) scale(1);
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .modal-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-bottom: 3px solid transparent;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      }
+
+      .modal-icon.is-caution {
+        background: linear-gradient(180deg, #fffdf0 0%, #fef0c3 100%);
+        border: 1px solid #fbbf24;
+        border-bottom: 3px solid #d97706;
+        color: var(--caution-ink);
+      }
+
+      .modal-icon.is-danger {
+        background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%);
+        border: 1px solid #f87171;
+        border-bottom: 3px solid #dc2626;
+        color: var(--danger-ink);
+      }
+
+      .modal-title {
+        margin: 0;
+        font-size: 1.12rem;
+        font-weight: 900;
+        color: var(--ink);
+      }
+
+      .modal-message {
+        margin: 0 0 22px;
+        font-size: 0.94rem;
+        color: var(--ink-secondary);
+        line-height: 1.65;
+        white-space: pre-line;
+      }
+
+      .modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .btn-modal-cancel {
+        min-height: 54px;
+        border-radius: 13px;
+        background: linear-gradient(180deg, #ffffff 0%, #dfe7f4 100%);
+        border: 1px solid #a9bad6;
+        color: var(--ink);
+        font-size: 0.95rem;
+        font-weight: 800;
+        margin-bottom: 5px;
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 6px 0 #8c9eb9,
+          0 10px 18px rgba(15, 23, 42, 0.14);
+      }
+
+      .btn-modal-cancel:hover {
+        background: linear-gradient(180deg, #ffffff 0%, #d4dff2 100%);
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 7px 0 #8c9eb9,
+          0 12px 20px rgba(15, 23, 42, 0.18);
+      }
+
+      .btn-modal-cancel:active {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.7),
+          0 1px 0 #8c9eb9;
+      }
+
+      .btn-modal-confirm {
+        min-height: 54px;
+        border-radius: 13px;
+        background: linear-gradient(180deg, #f04848 0%, #b31919 100%);
+        border: 1px solid #fca5a5;
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 800;
+        margin-bottom: 5px;
+        box-shadow:
+          inset 0 2px 1px rgba(255, 230, 230, 0.45),
+          0 6px 0 #6b1111,
+          0 12px 22px rgba(179, 25, 25, 0.36);
+      }
+
+      .btn-modal-confirm:hover {
+        filter: brightness(1.06);
+        box-shadow:
+          inset 0 2px 1px rgba(255, 230, 230, 0.52),
+          0 7px 0 #6b1111,
+          0 14px 26px rgba(179, 25, 25, 0.42);
+      }
+
+      .btn-modal-confirm:active {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 225, 225, 0.24),
+          0 1px 0 #6b1111;
+      }
+
+      .btn-modal-confirm.is-caution {
+        background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+        border-color: #fde68a;
+        box-shadow:
+          inset 0 2px 1px rgba(255, 245, 210, 0.48),
+          0 6px 0 #6b2e04,
+          0 12px 22px rgba(180, 83, 9, 0.36);
+      }
+
+      .btn-modal-confirm.is-caution:hover {
+        box-shadow:
+          inset 0 2px 1px rgba(255, 245, 210, 0.54),
+          0 7px 0 #6b2e04,
+          0 14px 26px rgba(180, 83, 9, 0.42);
+      }
+
+      .btn-modal-confirm.is-caution:active {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 245, 210, 0.24),
+          0 1px 0 #6b2e04;
+      }
+
+      /* Toast Notifications */
+      .toast-stack {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: calc(100% - 32px);
+        max-width: 440px;
+        pointer-events: none;
+      }
+
+      .toast {
+        pointer-events: auto;
+        width: 100%;
+        background: linear-gradient(180deg, #1b2a47 0%, #0e172a 100%);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-bottom: 4px solid #060b16;
+        border-radius: 14px;
+        padding: 12px 16px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.22),
+          0 14px 36px rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        animation: toastIn 180ms var(--ease);
+      }
+
+      .toast.is-ok {
+        border-color: rgba(52, 211, 153, 0.55);
+        border-bottom-color: #059669;
+      }
+
+      .toast.is-caution {
+        border-color: rgba(251, 191, 36, 0.65);
+        border-bottom-color: #d97706;
+      }
+
+      .toast.is-danger {
+        border-color: rgba(248, 113, 113, 0.65);
+        border-bottom-color: #dc2626;
+      }
+
+      @keyframes toastIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .app-footer {
+        text-align: center;
+        color: var(--ink-on-dark-muted);
+        font-size: 0.78rem;
+        padding-top: 6px;
+      }
+
+      @media (max-width: 600px) {
+        .btn-register {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+        }
+
+        .btn-register-preview {
+          text-align: left;
+        }
+
+        .history-row {
+          grid-template-columns: 1fr auto;
+          gap: 8px;
+        }
+
+        .history-time {
+          grid-column: 1 / -1;
+        }
+      }
+
+      /* ============================================================
+         Multi-Device Real-Time Sync Bar & Modals
+         ============================================================ */
+      .sync-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 16px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: rgba(16, 28, 54, 0.78);
+        border: 1px solid rgba(185, 200, 227, 0.22);
+        backdrop-filter: blur(8px);
+        color: var(--ink-on-dark);
+      }
+
+      .sync-bar.is-synced {
+        background: linear-gradient(180deg, rgba(13, 56, 48, 0.85) 0%, rgba(12, 36, 48, 0.88) 100%);
+        border-color: rgba(52, 211, 153, 0.45);
+      }
+
+      .sync-bar.is-connecting {
+        border-color: rgba(245, 200, 91, 0.5);
+      }
+
+      .sync-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1 1 280px;
+      }
+
+      .sync-badge-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: var(--lantern-bright);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .sync-bar.is-synced .sync-badge-icon {
+        background: rgba(16, 185, 129, 0.2);
+        border-color: rgba(52, 211, 153, 0.5);
+        color: #6ee7b7;
+      }
+
+      .sync-text {
+        min-width: 0;
+      }
+
+      .sync-title {
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1.25;
+      }
+
+      .sync-detail {
+        font-size: 0.78rem;
+        color: var(--ink-on-dark-muted);
+        line-height: 1.35;
+        word-break: break-word;
+      }
+
+      .sync-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .sync-actions[hidden],
+      .sync-actions [hidden] {
+        display: none !important;
+      }
+
+      .btn-sync-primary {
+        min-height: 48px;
+        padding: 0 18px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #fce596 0%, #eba928 100%);
+        color: #1c1303;
+        border: 1px solid #fff2bf;
+        font-size: 0.88rem;
+        font-weight: 900;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+        margin-bottom: 4px;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.82),
+          0 6px 0 #93640a,
+          0 10px 18px rgba(0, 0, 0, 0.36);
+      }
+
+      .btn-sync-primary:hover:not(:disabled) {
+        filter: brightness(1.05);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.88),
+          0 7px 0 #93640a,
+          0 12px 22px rgba(0, 0, 0, 0.42);
+      }
+
+      .btn-sync-primary:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.45),
+          0 1px 0 #93640a;
+      }
+
+      .btn-sync-emerald {
+        min-height: 48px;
+        padding: 0 16px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+        color: #ffffff;
+        border: 1px solid #6ee7b7;
+        font-size: 0.85rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+        margin-bottom: 4px;
+        box-shadow:
+          inset 0 2px 0 rgba(230, 255, 245, 0.44),
+          0 6px 0 #064e3b,
+          0 10px 18px rgba(0, 0, 0, 0.34);
+      }
+
+      .btn-sync-emerald:hover:not(:disabled) {
+        filter: brightness(1.06);
+        box-shadow:
+          inset 0 2px 0 rgba(230, 255, 245, 0.5),
+          0 7px 0 #064e3b,
+          0 12px 22px rgba(0, 0, 0, 0.38);
+      }
+
+      .btn-sync-emerald:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(230, 255, 245, 0.25),
+          0 1px 0 #064e3b;
+      }
+
+      /* ============================================================
+         Star-Motif 3D Input ON/OFF Lock Toggle (Group 1 & Group 3)
+         ============================================================ */
+      .star-lock-btn {
+        min-height: 54px;
+        padding: 6px 14px 6px 9px;
+        border-radius: 15px;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        text-align: left;
+        flex-shrink: 0;
+        margin-bottom: 4px;
+      }
+
+      .star-lock-emblem {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .star-lock-copy {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+      }
+
+      .star-lock-state {
+        font-size: 0.9rem;
+        font-weight: 900;
+        letter-spacing: 0.01em;
+      }
+
+      .star-lock-hint {
+        font-size: 0.7rem;
+        font-weight: 700;
+        opacity: 0.88;
+      }
+
+      /* Lit Golden Star = Input ON (Operable) */
+      .star-lock-btn.is-unlocked {
+        background: linear-gradient(180deg, #ffefa8 0%, #f1ae27 100%);
+        border: 1px solid #fff5c8;
+        color: #362002;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.85),
+          0 6px 0 #976307,
+          0 10px 20px rgba(180, 114, 9, 0.34);
+      }
+
+      .star-lock-btn.is-unlocked .star-lock-emblem {
+        background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+        border: 1px solid rgba(255, 248, 220, 0.7);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      }
+
+      .star-lock-btn.is-unlocked:hover {
+        filter: brightness(1.04);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.92),
+          0 7px 0 #976307,
+          0 13px 24px rgba(180, 114, 9, 0.4);
+      }
+
+      .star-lock-btn.is-unlocked:active {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          0 1px 0 #976307,
+          0 2px 5px rgba(180, 114, 9, 0.25);
+      }
+
+      /* Dim Hollow Slashed Star = Locked (Input Disabled) */
+      .star-lock-btn.is-locked {
+        background: linear-gradient(180deg, #eef2f8 0%, #cbd5e6 100%);
+        border: 1px solid #9db0cc;
+        color: #334155;
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 6px 0 #7b8eaa,
+          0 9px 16px rgba(15, 23, 42, 0.16);
+      }
+
+      .star-lock-btn.is-locked .star-lock-emblem {
+        background: #dce4f1;
+        border: 1px solid #b5c4db;
+        color: #475569;
+        box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.14);
+      }
+
+      .star-lock-btn.is-locked:hover {
+        background: linear-gradient(180deg, #f4f7fc 0%, #c1cde1 100%);
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 7px 0 #7b8eaa,
+          0 11px 20px rgba(15, 23, 42, 0.2);
+      }
+
+      .star-lock-btn.is-locked:active {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.65),
+          0 1px 0 #7b8eaa;
+      }
+
+      .lock-notice {
+        margin: -6px 0 14px;
+        padding: 10px 13px;
+        border-radius: 11px;
+        background: #f1f5f9;
+        border: 1px dashed #94a3b8;
+        color: #334155;
+        font-size: 0.82rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .lock-notice[hidden] {
+        display: none !important;
+      }
+
+      .card.is-input-locked .lockable-inputs {
+        opacity: 0.48;
+        transition: opacity 180ms var(--ease);
+      }
+
+      .card.is-input-locked .unit-input-wrap {
+        background: #e9eef7;
+      }
+
+      .history-author {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 1px 7px;
+        white-space: nowrap;
+      }
+
+      /* Invite & Join Modal Content */
+      .cred-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 14px 0 18px;
+      }
+
+      .cred-box {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .cred-meta {
+        min-width: 0;
+      }
+
+      .cred-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .cred-val {
+        font-family: var(--font-mono);
+        font-size: 1.1rem;
+        font-weight: 900;
+        color: var(--primary);
+        word-break: break-all;
+        user-select: all;
+      }
+
+      .modal-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 8px;
+      }
+
+      .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .form-label {
+        font-size: 0.84rem;
+        font-weight: 800;
+        color: var(--ink-secondary);
+      }
+
+      .text-input {
+        width: 100%;
+        min-height: 50px;
+        padding: 10px 14px;
+        border-radius: 11px;
+        border: 1px solid #b5c4db;
+        background: #ffffff;
+        font-family: var(--font-mono);
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--ink);
+        box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.08);
+      }
+
+      .form-error {
+        min-height: 1.2em;
+        margin: 0;
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: var(--danger-ink);
+      }
+
+      .btn-modal-primary {
+        min-height: 54px;
+        border-radius: 13px;
+        background: linear-gradient(180deg, #325cab 0%, #152e60 100%);
+        border: 1px solid #5380d4;
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 800;
+        margin-bottom: 5px;
+        box-shadow:
+          inset 0 2px 1px rgba(255, 255, 255, 0.44),
+          0 6px 0 #08132b,
+          0 12px 22px rgba(10, 24, 56, 0.36);
+      }
+
+      .btn-modal-primary:hover:not(:disabled) {
+        filter: brightness(1.06);
+        box-shadow:
+          inset 0 2px 1px rgba(255, 255, 255, 0.5),
+          0 7px 0 #08132b,
+          0 14px 26px rgba(10, 24, 56, 0.42);
+      }
+
+      .btn-modal-primary:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.24),
+          0 1px 0 #08132b;
+      }
+
+      .modal-link-row {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: center;
+      }
+
+      /* ============================================================
+         Staff Quick-Start Manual Button & Illustrated Modal
+         ============================================================ */
+      .btn-header-manual {
+        background: linear-gradient(180deg, #ffffff 0%, #e2e8f5 100%);
+        color: #13284f;
+        border: 1px solid #ffffff;
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 6px 0 #64748b,
+          0 10px 20px rgba(0, 0, 0, 0.42);
+      }
+
+      .btn-header-manual:hover:not(:disabled) {
+        filter: brightness(1.03);
+        box-shadow:
+          inset 0 2px 0 #ffffff,
+          0 7px 0 #64748b,
+          0 13px 24px rgba(0, 0, 0, 0.46);
+      }
+
+      .btn-header-manual:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.7),
+          0 1px 0 #64748b,
+          0 2px 6px rgba(0, 0, 0, 0.28);
+      }
+
+      .manual-dialog {
+        width: 100%;
+        max-width: 780px;
+        max-height: min(88vh, 860px);
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .manual-header {
+        padding: 18px 22px;
+        background: linear-gradient(135deg, #0e172b 0%, #1b3668 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .manual-header-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .manual-header h3 {
+        margin: 0;
+        font-size: 1.18rem;
+        font-weight: 900;
+        color: #ffffff;
+        line-height: 1.25;
+      }
+
+      .manual-header-sub {
+        font-size: 0.78rem;
+        color: #cbd9f4;
+      }
+
+      .manual-scroll {
+        padding: 20px 22px 24px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .manual-step {
+        padding: 16px;
+        border-radius: 15px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .manual-step-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .manual-step-tag {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px 10px;
+        border-radius: 8px;
+        font-size: 0.76rem;
+        font-weight: 900;
+        color: #ffffff;
+        background: var(--primary);
+        white-space: nowrap;
+      }
+
+      .manual-step-tag.is-orchid {
+        background: #8b1a91;
+      }
+
+      .manual-step-tag.is-amber {
+        background: #d97706;
+      }
+
+      .manual-step-tag.is-teal {
+        background: #0f766e;
+      }
+
+      .manual-step-tag.is-red {
+        background: #dc2626;
+      }
+
+      .manual-step-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 900;
+        color: var(--ink);
+      }
+
+      .manual-flow-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      @media (max-width: 640px) {
+        .manual-flow-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .manual-mini-card {
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .manual-mini-title {
+        font-size: 0.84rem;
+        font-weight: 900;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .manual-mini-desc {
+        font-size: 0.79rem;
+        color: var(--ink-secondary);
+        line-height: 1.5;
+        margin: 0;
+      }
+
+      .manual-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-size: 0.76rem;
+        font-weight: 900;
+        white-space: nowrap;
+        align-self: flex-start;
+      }
+
+      .manual-chip.c-navy {
+        background: #1b3668;
+        color: #ffffff;
+        box-shadow: 0 3px 0 #091530;
+      }
+
+      .manual-chip.c-orchid {
+        background: linear-gradient(180deg, #b823c7 0%, #7c1682 100%);
+        color: #ffffff;
+        box-shadow: 0 3px 0 #4a0a4e;
+      }
+
+      .manual-chip.c-gold {
+        background: linear-gradient(180deg, #ffefa8 0%, #f1ae27 100%);
+        color: #362002;
+        box-shadow: 0 3px 0 #976307;
+      }
+
+      .manual-chip.c-locked {
+        background: #dbe3ef;
+        color: #334155;
+        box-shadow: 0 3px 0 #7b8eaa;
+      }
+
+      .manual-chip.c-orange {
+        background: #d97706;
+        color: #ffffff;
+        box-shadow: 0 3px 0 #5e2703;
+      }
+
+      .manual-chip.c-white {
+        background: #ffffff;
+        color: #0f172a;
+        border: 1px solid #aebfd8;
+        box-shadow: 0 3px 0 #8c9eb9;
+      }
+
+      .manual-chip.c-teal {
+        background: #0d9488;
+        color: #ffffff;
+        box-shadow: 0 3px 0 #053532;
+      }
+
+      .manual-chip.c-indigo {
+        background: #4f46e5;
+        color: #ffffff;
+        box-shadow: 0 3px 0 #1d1666;
+      }
+
+      .manual-chip.c-red {
+        background: #dc2626;
+        color: #ffffff;
+        box-shadow: 0 3px 0 #4c0909;
+      }
+
+      .manual-booth-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      @media (max-width: 640px) {
+        .manual-booth-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .manual-booth-box {
+        padding: 12px;
+        border-radius: 12px;
+        background: #fffbeb;
+        border: 1px solid #f59e0b;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .manual-booth-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .manual-gauge-demo {
+        height: 22px;
+        border-radius: 999px;
+        overflow: hidden;
+        display: flex;
+        font-size: 0.72rem;
+        font-weight: 900;
+        color: #ffffff;
+        border: 1px solid #cbd5e1;
+      }
+
+      .manual-gauge-demo > div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        padding: 0 6px;
+      }
+
+      .manual-alert-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .manual-alert-row {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+
+      .manual-alert-row.is-ok {
+        background: var(--ok-bg);
+        border-color: var(--ok-border);
+        color: var(--ok-ink);
+      }
+
+      .manual-alert-row.is-caution {
+        background: var(--caution-bg);
+        border-color: var(--caution-border);
+        color: var(--caution-ink);
+      }
+
+      .manual-alert-row.is-danger {
+        background: var(--danger-bg);
+        border-color: var(--danger-border);
+        color: var(--danger-ink);
+      }
+
+      .manual-footer {
+        padding: 14px 22px;
+        border-top: 1px solid var(--border);
+        background: #f8fafc;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 520px) {
+        .manual-footer {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ============================================================
+         Submission Document PDF Button & Bilingual Modal (JA / EN)
+         ============================================================ */
+      .btn-header-submission {
+        background: linear-gradient(180deg, #a7f3d0 0%, #34d399 100%);
+        color: #064e3b;
+        border: 1px solid #d1fae5;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.85),
+          0 6px 0 #047857,
+          0 10px 20px rgba(0, 0, 0, 0.42);
+      }
+
+      .btn-header-submission:hover:not(:disabled) {
+        filter: brightness(1.04);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.92),
+          0 7px 0 #047857,
+          0 13px 24px rgba(0, 0, 0, 0.46);
+      }
+
+      .btn-header-submission:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          0 1px 0 #047857,
+          0 2px 6px rgba(0, 0, 0, 0.28);
+      }
+
+      .submission-dialog {
+        width: 100%;
+        max-width: 640px;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .submission-body {
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        background: #ffffff;
+      }
+
+      .submission-lead {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--ink-secondary);
+        line-height: 1.55;
+      }
+
+      .submission-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 14px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+      }
+
+      .submission-field-row {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .submission-field-label {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--ink-secondary);
+      }
+
+      .submission-input {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1.5px solid var(--border-strong);
+        background: #ffffff;
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+      }
+
+      .submission-dl-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      @media (max-width: 540px) {
+        .submission-dl-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .btn-submission-dl {
+        min-height: 68px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 4px;
+        text-align: left;
+        margin-bottom: 5px;
+      }
+
+      .btn-submission-dl-title {
+        font-size: 0.96rem;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .btn-submission-dl-sub {
+        font-size: 0.72rem;
+        font-family: var(--font-mono);
+        opacity: 0.9;
+        word-break: break-all;
+      }
+
+      .btn-submission-ja {
+        background: linear-gradient(180deg, #25488a 0%, #162e5e 100%);
+        color: #ffffff;
+        border: 1px solid #6087d4;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.32),
+          0 6px 0 #0a1836,
+          0 10px 18px rgba(10, 24, 54, 0.34);
+      }
+
+      .btn-submission-ja:hover:not(:disabled) {
+        filter: brightness(1.06);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.38),
+          0 7px 0 #0a1836,
+          0 12px 22px rgba(10, 24, 54, 0.4);
+      }
+
+      .btn-submission-ja:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.2),
+          0 1px 0 #0a1836,
+          0 2px 6px rgba(10, 24, 54, 0.25);
+      }
+
+      .btn-submission-en {
+        background: linear-gradient(180deg, #0d9488 0%, #0f6e67 100%);
+        color: #ffffff;
+        border: 1px solid #5eead4;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.34),
+          0 6px 0 #053532,
+          0 10px 18px rgba(5, 53, 50, 0.34);
+      }
+
+      .btn-submission-en:hover:not(:disabled) {
+        filter: brightness(1.06);
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.4),
+          0 7px 0 #053532,
+          0 12px 22px rgba(5, 53, 50, 0.4);
+      }
+
+      .btn-submission-en:active:not(:disabled) {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.2),
+          0 1px 0 #053532,
+          0 2px 6px rgba(5, 53, 50, 0.25);
+      }
+
+      .submission-footer {
+        padding: 14px 22px;
+        border-top: 1px solid var(--border);
+        background: #f8fafc;
+        display: flex;
+        justify-content: flex-end;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Brand Header -->
+      <header class="top-header">
+        <div class="brand-zone">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2.5L14.2 8.8L20.5 11L14.2 13.2L12 19.5L9.8 13.2L3.5 11L9.8 8.8L12 2.5Z"
+                fill="#F5C85B"
+              />
+              <circle cx="18.5" cy="5.5" r="1.5" fill="#E8F0FF" />
+              <circle cx="5.5" cy="18.5" r="1.2" fill="#E8F0FF" />
+            </svg>
+          </div>
+          <div class="brand-title-wrap">
+            <h1 class="brand-title">HIROBA Ops<span class="dot">.</span></h1>
+            <span class="brand-sub">灯りの音楽祭 運営カウンター</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="btnUndo" class="btn-header btn-header-ghost" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7v6h6" />
+              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+            </svg>
+            <span>直前1件取消</span>
+          </button>
+          <button type="button" id="btnResetSession" class="btn-header btn-header-danger">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>公演リセット</span>
+          </button>
+          <button type="button" id="btnExportCsv" class="btn-header btn-header-csv">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>CSV出力</span>
+          </button>
+          <button type="button" id="btnExportReportPdf" class="btn-header btn-header-pdf">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <path d="m9 15 2 2 4-4" />
+            </svg>
+            <span>検証報告PDF</span>
+          </button>
+          <button type="button" id="btnOpenManualModal" class="btn-header btn-header-manual">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+            </svg>
+            <span>操作マニュアル</span>
+          </button>
+          <button type="button" id="btnOpenSubmissionModal" class="btn-header btn-header-submission">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <path d="M12 18v-6" />
+              <path d="m9 15 3 3 3-3" />
+            </svg>
+            <span>提出用PDF</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Multi-Device Real-Time Sync Bar -->
+      <section class="sync-bar is-local" id="syncBar" aria-label="複数端末リアルタイム同期">
+        <div class="sync-info">
+          <div class="sync-badge-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+              <path d="M12 12v9" />
+              <path d="m8 17 4 4 4-4" />
+            </svg>
+          </div>
+          <div class="sync-text">
+            <div class="sync-title" id="syncStatusTitle">ローカル保存モード（この端末のみ）</div>
+            <div class="sync-detail num" id="syncStatusDetail">
+              Googleログインすると受付・OP・テナントなど複数端末でリアルタイム共有できます
+            </div>
+          </div>
+        </div>
+
+        <div class="sync-actions">
+          <button type="button" id="btnGoogleSignIn" class="btn-sync-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            <span>Googleログインで複数端末同期</span>
+          </button>
+
+          <div class="sync-actions" id="syncSignedInActions" hidden>
+            <button type="button" id="btnImportLocal" class="btn-sync-primary" hidden>
+              ローカル履歴を同期へ取込
+            </button>
+            <button type="button" id="btnOpenInviteModal" class="btn-sync-emerald">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <line x1="19" y1="8" x2="19" y2="14" />
+                <line x1="22" y1="11" x2="16" y2="11" />
+              </svg>
+              <span>別端末を招待</span>
+            </button>
+            <button type="button" id="btnOpenJoinModal" class="btn-header btn-header-ghost">
+              <span>別ルームに参加</span>
+            </button>
+            <button type="button" id="btnSignOut" class="btn-header btn-header-ghost">
+              <span>ログアウト</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 【共通上部】公演枠切替タブ＆全体資材バッファ（120組） -->
+      <section class="card" aria-label="公演枠切替と全体資材バッファ">
+        <div class="session-tabs" id="sessionTabs" role="tablist" aria-label="公演枠切替"></div>
+
+        <div class="buffer-block">
+          <div class="buffer-head">
+            <div class="buffer-label-group">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                  <path d="m3.3 7 8.7 5 8.7-5" />
+                  <path d="M12 22V12" />
+                </svg>
+              </div>
+              <div>
+                <div class="buffer-title">全体資材残数（全4公演バッファ 120組）</div>
+                <div class="buffer-sub num" id="bufferSummaryText">全4公演累計 0組使用 · 子ども 0名 · 保護者 0名</div>
+              </div>
+            </div>
+
+            <div class="buffer-hero">
+              <span class="buffer-remaining num" id="bufferRemainingText">あと 120組分</span>
+              <span class="buffer-denom num">/ 120組</span>
+              <span class="status-badge is-ok" id="bufferStatusBadge">余裕あり</span>
+            </div>
+          </div>
+
+          <div class="stacked-bar" id="bufferStackedBar" aria-label="全体資材の使用割合"></div>
+
+          <div class="buffer-legend">
+            <div class="legend-items" id="bufferLegend"></div>
+            <div class="num" id="bufferPercentText">使用率 0.0%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 【グループ1】＆【グループ2】 -->
+      <div class="ops-grid">
+        <!-- グループ1：受付入力・材料費 -->
+        <section class="card" id="group1Card" aria-labelledby="g1Title">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <line x1="19" y1="8" x2="19" y2="14" />
+                  <line x1="22" y1="11" x2="16" y2="11" />
+                </svg>
+              </div>
+              <div>
+                <div class="card-kicker">グループ 1 · <span id="g1SessionLabel">8/21(土) 第1部（午前）</span></div>
+                <h2 class="card-title" id="g1Title">受付入力・材料費計算</h2>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="btnLockGroup1"
+              class="star-lock-btn is-unlocked"
+              aria-pressed="true"
+            ></button>
+          </div>
+
+          <div class="lock-notice" id="g1LockNotice" hidden>
+            <span>★ グループ1 入力ロック中（誤操作防止）— 集計数値はリアルタイム更新されます。右上の星ボタンで解除できます。</span>
+          </div>
+
+          <div class="lockable-inputs">
+            <div class="stepper-list">
+              <!-- 組数 -->
+              <div class="stepper-row">
+                <div class="stepper-info">
+                  <div class="stepper-icon" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                      <path d="M13 5v2" /><path d="M13 17v2" /><path d="M13 11v2" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="stepper-label">組数</div>
+                    <div class="stepper-hint">初期値 1（最小 1）</div>
+                  </div>
+                </div>
+                <div class="stepper-controls">
+                  <button type="button" class="btn-step btn-step-minus" data-step="groups" data-delta="-1" aria-label="組数を1減らす">−</button>
+                  <span class="stepper-val num" id="valGroups">1</span>
+                  <button type="button" class="btn-step btn-step-plus" data-step="groups" data-delta="1" aria-label="組数を1増やす">＋</button>
+                </div>
+              </div>
+
+              <!-- 子ども人数 -->
+              <div class="stepper-row">
+                <div class="stepper-info">
+                  <div class="stepper-icon" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M6 21v-2a6 6 0 0 1 12 0v2" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="stepper-label">子ども人数</div>
+                    <div class="stepper-hint">初期値 1（最小 0）</div>
+                  </div>
+                </div>
+                <div class="stepper-controls">
+                  <button type="button" class="btn-step btn-step-minus" data-step="children" data-delta="-1" aria-label="子ども人数を1減らす">−</button>
+                  <span class="stepper-val num" id="valChildren">1</span>
+                  <button type="button" class="btn-step btn-step-plus" data-step="children" data-delta="1" aria-label="子ども人数を1増やす">＋</button>
+                </div>
+              </div>
+
+              <!-- 保護者（大人）人数 -->
+              <div class="stepper-row">
+                <div class="stepper-info">
+                  <div class="stepper-icon" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="stepper-label">保護者（大人）人数</div>
+                    <div class="stepper-hint">初期値 1（最小 0）</div>
+                  </div>
+                </div>
+                <div class="stepper-controls">
+                  <button type="button" class="btn-step btn-step-minus" data-step="adults" data-delta="-1" aria-label="保護者人数を1減らす">−</button>
+                  <span class="stepper-val num" id="valAdults">1</span>
+                  <button type="button" class="btn-step btn-step-plus" data-step="adults" data-delta="1" aria-label="保護者人数を1増やす">＋</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="btnRegisterReception" class="btn-register">
+              <span class="btn-register-main">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+                <span>受付を登録する</span>
+              </span>
+              <span class="btn-register-preview num" id="registerPreview">1組・子1・大人1 / ¥1,333</span>
+            </button>
+          </div>
+
+          <hr class="divider" />
+
+          <!-- 材料費自動計算 -->
+          <div class="cost-config-row lockable-inputs">
+            <div class="cost-input-group">
+              <label for="unitCostInput" class="cost-label">1組材料費単価</label>
+              <div class="unit-input-wrap">
+                <span>¥</span>
+                <input
+                  id="unitCostInput"
+                  type="number"
+                  min="0"
+                  max="100000"
+                  step="1"
+                  inputmode="numeric"
+                  class="unit-input"
+                  value="1333"
+                  aria-label="1組あたり材料費単価（円）"
+                />
+              </div>
+            </div>
+            <button type="button" id="btnResetUnitCost" class="btn-subtle">
+              初期値（1,333円）に戻す
+            </button>
+          </div>
+
+          <div class="cost-grid">
+            <div class="cost-cell is-highlight">
+              <span class="cost-cell-label">今回の材料費</span>
+              <span class="cost-cell-val num" id="costCurrent">¥1,333</span>
+              <span class="cost-cell-sub num" id="costCurrentSub">1組 × ¥1,333</span>
+            </div>
+            <div class="cost-cell">
+              <span class="cost-cell-label">選択中公演 累計</span>
+              <span class="cost-cell-val num" id="costSession">¥0</span>
+              <span class="cost-cell-sub num" id="costSessionSub">0組分</span>
+            </div>
+            <div class="cost-cell">
+              <span class="cost-cell-label">全4公演 合計</span>
+              <span class="cost-cell-val num" id="costAll">¥0</span>
+              <span class="cost-cell-sub num" id="costAllSub">0組分</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- グループ2：定員判定（25組）・段階アラート・次アクション指示 -->
+        <section class="card capacity-card stage-ok" id="capacityCard" aria-labelledby="g2Title">
+          <div>
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="card-kicker">グループ 2 · <span id="g2SessionLabel">8/21(土) 第1部（午前）</span></div>
+                  <h2 class="card-title" id="g2Title">定員判定（25組）・段階アラート</h2>
+                </div>
+              </div>
+              <span class="status-badge is-ok" id="capStatusBadge">通常受付中</span>
+            </div>
+
+            <div class="stage-banner stage-ok" id="stageBanner">
+              <div class="stage-banner-top">
+                <div class="stage-status-title" id="stageTitle">
+                  <span id="stageIconWrap" aria-hidden="true"></span>
+                  <span id="stageHeadingText">通常受付中</span>
+                </div>
+                <span class="stage-current-count num" id="capCurrentRatio">0 / 25 組</span>
+              </div>
+
+              <div class="stage-metrics">
+                <div class="stage-big-remaining num" id="capRemainingBig">残り 25組</div>
+                <div class="stage-headcount num" id="capHeadcount">子ども 0名 / 保護者 0名（計 0名）</div>
+              </div>
+            </div>
+
+            <!-- 25組 Progress Bar with 20-group Caution Line -->
+            <div class="gauge-wrap">
+              <div class="gauge-labels">
+                <span>定員進捗ゲージ</span>
+                <span class="num" id="capPercentText">0%（定員25組）</span>
+              </div>
+              <div class="gauge-track" role="progressbar" id="capProgressBar" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0">
+                <div class="gauge-fill stage-ok" id="capGaugeFill" style="width: 0%"></div>
+                <div class="gauge-marker" style="left: 80%" title="20組 忠告ライン"></div>
+              </div>
+              <div class="gauge-scale">
+                <span class="gauge-tick" style="left: 0">0組</span>
+                <span class="gauge-tick tick-caution" style="left: 80%">▲ 20組（忠告ライン）</span>
+                <span class="gauge-tick tick-end">25組</span>
+              </div>
+            </div>
+
+            <!-- Next Action Instruction -->
+            <div class="action-box" id="actionBox">
+              <div id="actionIconWrap" aria-hidden="true" style="margin-top: 2px; flex-shrink: 0;"></div>
+              <div>
+                <div class="action-box-title">次アクション指示</div>
+                <p class="action-box-text" id="actionDirectiveText">
+                  通常どおり受付・ご案内を続けてください。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4公演の定員一覧ミニ比較 -->
+          <div class="mini-sessions" id="miniSessionsGrid" aria-label="全4公演の定員状況一覧"></div>
+        </section>
+      </div>
+
+      <!-- 【グループ3】有料OP（500円）・テナント半券（先着200名）同時カウント＆KPI集計 -->
+      <section class="card" id="group3Card" aria-labelledby="g3Title">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+            </div>
+            <div>
+              <div class="card-kicker">グループ 3 · <span id="g3SessionLabel">8/21(土) 第1部（午前）</span></div>
+              <h2 class="card-title" id="g3Title">有料OP（500円）・協力テナント半券（先着200名）KPI集計</h2>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="btnLockGroup3"
+            class="star-lock-btn is-unlocked"
+            aria-pressed="true"
+          ></button>
+        </div>
+
+        <div class="lock-notice" id="g3LockNotice" hidden>
+          <span>★ グループ3 入力ロック中（誤操作防止）— 有料OP・半券の集計KPIはリアルタイム表示のままです。右上の星ボタンで解除できます。</span>
+        </div>
+
+        <div class="group3-split">
+          <!-- 3A: 有料OP -->
+          <div class="subpanel">
+            <div class="subpanel-head">
+              <h3 class="subpanel-title">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                <span>有料OP（1組 500円）</span>
+              </h3>
+              <span class="status-badge is-ok num" id="opCapBadge">目標上限 100組</span>
+            </div>
+
+            <div class="lockable-inputs">
+              <div class="tap-pair">
+                <button type="button" id="btnOpYes" class="btn-tap-big btn-op-yes">
+                  <span class="tap-main">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    有料OP あり
+                  </span>
+                  <span class="tap-sub num">＋500円（ワンタップ記録）</span>
+                </button>
+
+                <button type="button" id="btnOpNo" class="btn-tap-big btn-op-no">
+                  <span class="tap-main">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" /><line x1="8" y1="12" x2="16" y2="12" />
+                    </svg>
+                    有料OP なし
+                  </span>
+                  <span class="tap-sub">購入率カウント用</span>
+                </button>
+              </div>
+
+              <div class="adjust-pair" style="margin-top: 12px;">
+                <button type="button" id="btnOpYesMinus" class="btn-subtle" disabled>選択公演「あり」−1 取消</button>
+                <button type="button" id="btnOpNoMinus" class="btn-subtle" disabled>選択公演「なし」−1 取消</button>
+              </div>
+            </div>
+
+            <div class="kpi-row-3">
+              <div class="kpi-tile">
+                <span class="kpi-tile-label">OP累計組数</span>
+                <span class="kpi-tile-val num" id="opAllCount">0組</span>
+                <span class="kpi-tile-sub num" id="opSessionCount">選択公演: 0組</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-tile-label">OP累計売上</span>
+                <span class="kpi-tile-val num" id="opAllSales">¥0</span>
+                <span class="kpi-tile-sub num" id="opSessionSales">選択公演: ¥0</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-tile-label">OP購入率</span>
+                <span class="kpi-tile-val num" id="opAllRate">0.0%</span>
+                <span class="kpi-tile-sub num" id="opSessionRate">選択公演: 0.0%</span>
+              </div>
+            </div>
+
+            <!-- OP Target Progress Bar (100組 = 50,000円) -->
+            <div class="ratio-block">
+              <div class="ratio-head">
+                <span>目標上限（100組 ＝ 50,000円）進捗</span>
+                <span class="num" id="opGoalLabel">0 / 100組（0%）</span>
+              </div>
+              <div class="gauge-track" style="height: 16px;">
+                <div class="gauge-fill" id="opGoalFill" style="width: 0%; background: #d97706;"></div>
+              </div>
+            </div>
+
+            <!-- OP Conversion Ratio Bar -->
+            <div class="ratio-block">
+              <div class="ratio-head">
+                <span>全4公演 OP購入比率</span>
+                <span class="num" id="opRatioLabel">あり 0件 ／ なし 0件</span>
+              </div>
+              <div class="ratio-track">
+                <div class="ratio-fill-a" id="opRatioYes" style="width: 0%; background: #d97706;"></div>
+                <div class="ratio-fill-b" id="opRatioNo" style="width: 0%; background: #94a3b8;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3B: 協力テナント半券回収 -->
+          <div class="subpanel">
+            <div class="subpanel-head">
+              <h3 class="subpanel-title">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                  <path d="M3 6h18" />
+                  <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+                <span>協力テナント半券回収（先着200名・50円引き）</span>
+              </h3>
+            </div>
+
+            <div class="lockable-inputs">
+              <div class="tap-pair">
+                <button type="button" id="btnTenantFood" class="btn-tap-big btn-tenant-food">
+                  <span class="tap-main">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+                      <path d="M7 2v20" />
+                      <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+                    </svg>
+                    飲食 ＋1
+                  </span>
+                  <span class="tap-sub num">最低利用 500円〜</span>
+                </button>
+
+                <button type="button" id="btnTenantRetail" class="btn-tap-big btn-tenant-retail">
+                  <span class="tap-main">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                      <path d="M3 6h18" />
+                      <path d="M16 10a4 4 0 0 1-8 0" />
+                    </svg>
+                    物販 ＋1
+                  </span>
+                  <span class="tap-sub num">最低利用 1,000円〜</span>
+                </button>
+              </div>
+
+              <div class="adjust-pair" style="margin-top: 12px;">
+                <button type="button" id="btnTenantFoodMinus" class="btn-subtle" disabled>選択公演「飲食」−1 取消</button>
+                <button type="button" id="btnTenantRetailMinus" class="btn-subtle" disabled>選択公演「物販」−1 取消</button>
+              </div>
+            </div>
+
+            <!-- Tenant Cap Alert Strip -->
+            <div class="inline-alert stage-ok" id="tenantAlertStrip">
+              <span class="inline-alert-left" id="tenantAlertLabel">通常回収中（先着200名枠）</span>
+              <span class="num" id="tenantRemainingText">残り 200名 / 200名</span>
+            </div>
+
+            <!-- First 200 Progress Bar with 170 (Remaining 30) Caution Line -->
+            <div class="gauge-wrap" style="margin: 2px 0 4px;">
+              <div class="gauge-labels">
+                <span>先着200名 回収進捗（全4公演合算）</span>
+                <span class="num" id="tenantProgressLabel">0 / 200名（選択公演: 0名）</span>
+              </div>
+              <div class="gauge-track" style="height: 18px;">
+                <div class="gauge-fill stage-ok" id="tenantGaugeFill" style="width: 0%"></div>
+                <div class="gauge-marker" style="left: 85%" title="170名（残り30名 忠告ライン）"></div>
+              </div>
+              <div class="gauge-scale">
+                <span class="gauge-tick" style="left: 0">0名</span>
+                <span class="gauge-tick tick-caution" style="left: 85%">▲ 残り30名</span>
+                <span class="gauge-tick tick-end">200名</span>
+              </div>
+            </div>
+
+            <!-- Estimated Mall Revenue -->
+            <div class="rev-strip">
+              <div>
+                <div class="rev-title">館内売上推計（最低利用額ベース・全4公演合計）</div>
+                <div class="rev-formula num" id="tenantRevFormula">飲食 0名×¥500 ＋ 物販 0名×¥1,000（選択公演: ¥0）</div>
+              </div>
+              <div class="rev-amount num" id="tenantRevTotal">¥0</div>
+            </div>
+
+            <!-- Food vs Retail Ratio Bar -->
+            <div class="ratio-block">
+              <div class="ratio-head">
+                <span>飲食 ／ 物販 回収比率</span>
+                <span class="num" id="tenantRatioLabel">飲食 0名（0%） ／ 物販 0名（0%）</span>
+              </div>
+              <div class="ratio-track">
+                <div class="ratio-fill-a" id="tenantRatioFood" style="width: 0%; background: #0f766e;"></div>
+                <div class="ratio-fill-b" id="tenantRatioRetail" style="width: 0%; background: #4338ca;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 画面下部：入力履歴一覧 -->
+      <section class="card" aria-labelledby="historyTitle">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            </div>
+            <div>
+              <div class="card-kicker">操作ログ · 1件ごとの削除に対応</div>
+              <h2 class="card-title" id="historyTitle">入力履歴一覧（<span class="num" id="historyCountLabel">0</span>件）</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-controls">
+          <div class="segmented" role="group" aria-label="表示対象公演">
+            <button type="button" class="seg-btn is-active" data-scope="active">選択中公演のみ</button>
+            <button type="button" class="seg-btn" data-scope="all">全4公演すべて</button>
+          </div>
+          <div class="segmented" role="group" aria-label="種別フィルタ">
+            <button type="button" class="seg-btn is-active" data-type="all">すべて</button>
+            <button type="button" class="seg-btn" data-type="reception">受付</button>
+            <button type="button" class="seg-btn" data-type="op">有料OP</button>
+            <button type="button" class="seg-btn" data-type="tenant">テナント半券</button>
+          </div>
+        </div>
+
+        <div class="history-list" id="historyList"></div>
+      </section>
+
+      <footer class="app-footer">
+        HIROBA Ops. · 灯りの音楽祭 運営支援ツール（複数端末リアルタイム同期・端末別入力ロック・オフライン自動保存対応）
+      </footer>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage">
+      <div class="modal-dialog">
+        <div class="modal-head">
+          <div class="modal-icon is-danger" id="modalIcon" aria-hidden="true"></div>
+          <h3 class="modal-title" id="modalTitle">確認</h3>
+        </div>
+        <p class="modal-message" id="modalMessage"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" id="modalCancelBtn">キャンセル</button>
+          <button type="button" class="btn-modal-confirm" id="modalConfirmBtn">実行する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Invite Modal (Multi-Device Sharing) -->
+    <div class="modal-backdrop" id="inviteModal" role="dialog" aria-modal="true" aria-labelledby="inviteModalTitle">
+      <div class="modal-dialog">
+        <div class="modal-head">
+          <div class="modal-icon is-caution" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <line x1="19" y1="8" x2="19" y2="14" />
+              <line x1="22" y1="11" x2="16" y2="11" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="modal-title" id="inviteModalTitle">別端末をリアルタイム同期へ招待</h3>
+            <div class="card-kicker" id="inviteRoomName">灯りの音楽祭 現場ルーム</div>
+          </div>
+        </div>
+        <p class="modal-message" style="margin-bottom: 10px;">
+          同じGoogleアカウントで別端末にログインすると自動でこのルームに接続されます。
+          別のGoogleアカウントで参加する場合は、下の「ルームID」と「参加コード」を共有してください。
+        </p>
+
+        <div class="cred-stack">
+          <div class="cred-box">
+            <div class="cred-meta">
+              <div class="cred-label">現場ルームID</div>
+              <div class="cred-val num" id="inviteRoomId">-</div>
+            </div>
+            <button type="button" id="btnCopyRoomId" class="btn-subtle">コピー</button>
+          </div>
+          <div class="cred-box">
+            <div class="cred-meta">
+              <div class="cred-label">参加コード</div>
+              <div class="cred-val num" id="inviteJoinCode">-</div>
+            </div>
+            <button type="button" id="btnCopyJoinCode" class="btn-subtle">コピー</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" id="btnCloseInviteModal">閉じる</button>
+          <button type="button" class="btn-modal-primary" id="btnCopyInviteAll">まとめてコピー</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Join Room Modal -->
+    <div class="modal-backdrop" id="joinModal" role="dialog" aria-modal="true" aria-labelledby="joinModalTitle">
+      <div class="modal-dialog">
+        <div class="modal-head">
+          <div class="modal-icon is-caution" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+          </div>
+          <h3 class="modal-title" id="joinModalTitle">別の現場ルームに参加</h3>
+        </div>
+        <p class="modal-message" style="margin-bottom: 12px;">
+          主催端末の「別端末を招待」に表示されているルームIDと参加コードを入力してください。
+        </p>
+
+        <form class="modal-form" id="joinForm">
+          <div class="form-field">
+            <label for="joinRoomIdInput" class="form-label">現場ルームID</label>
+            <input
+              type="text"
+              id="joinRoomIdInput"
+              class="text-input"
+              placeholder="例: hiroba_abc123_x9k2"
+              autocomplete="off"
+              required
+            />
+          </div>
+          <div class="form-field">
+            <label for="joinCodeInput" class="form-label">参加コード</label>
+            <input
+              type="text"
+              id="joinCodeInput"
+              class="text-input"
+              placeholder="例: K7M4P2"
+              autocomplete="off"
+              required
+            />
+          </div>
+          <p class="form-error" id="joinErrorText" role="alert"></p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-modal-cancel" id="btnJoinCancel">キャンセル</button>
+            <button type="submit" class="btn-modal-primary" id="btnJoinSubmit">このルームに参加する</button>
+          </div>
+        </form>
+
+        <div class="modal-link-row">
+          <button type="button" class="btn-subtle" id="btnCreateNewRoom">新しい現場ルームを新規作成する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Staff Visual Operations Manual Modal -->
+    <div class="modal-backdrop" id="manualModal" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
+      <div class="modal-dialog manual-dialog">
+        <div class="manual-header">
+          <div class="manual-header-title">
+            <div class="brand-mark" style="width: 42px; height: 42px;" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2.5L14.2 8.8L20.5 11L14.2 13.2L12 19.5L9.8 13.2L3.5 11L9.8 8.8L12 2.5Z" fill="#F5C85B" />
+              </svg>
+            </div>
+            <div>
+              <h3 id="manualModalTitle">HIROBA Ops. スタッフかんたん操作マニュアル</h3>
+              <div class="manual-header-sub">3分でわかる！現場オペレーション＆誤入力防止ガイド</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-scroll">
+          <!-- STEP 1: Preparation & Star Locks -->
+          <div class="manual-step">
+            <div class="manual-step-head">
+              <span class="manual-step-tag">STEP 1</span>
+              <h4 class="manual-step-title">はじめる前の準備（複数端末の同期 ＆ 星形ロック設定）</h4>
+            </div>
+
+            <div class="manual-flow-3">
+              <div class="manual-mini-card">
+                <div class="manual-mini-title">① Googleログイン</div>
+                <span class="manual-chip c-gold">Googleログインで複数端末同期</span>
+                <p class="manual-mini-desc">画面上部の黄色いボタンからログインします（1台だけでも使えます）。</p>
+              </div>
+              <div class="manual-mini-card">
+                <div class="manual-mini-title">② 別端末とつなぐ</div>
+                <span class="manual-chip c-teal">別端末を招待 ／ 参加</span>
+                <p class="manual-mini-desc">別アカウントの端末は「ルームID」と「参加コード」を入力して参加します。</p>
+              </div>
+              <div class="manual-mini-card">
+                <div class="manual-mini-title">③ リアルタイム共有ON</div>
+                <span class="manual-chip c-navy">全端末で自動更新</span>
+                <p class="manual-mini-desc">離れたブースで入力した残数・アラート・履歴がそのまま即時反映されます。</p>
+              </div>
+            </div>
+
+            <div class="manual-booth-grid">
+              <div class="manual-booth-box">
+                <div class="manual-mini-title">★ 受付ブース用タブレットのおすすめ</div>
+                <div class="manual-booth-chips">
+                  <span class="manual-chip c-gold">★ グループ1：入力 ON</span>
+                  <span class="manual-chip c-locked">☆ グループ3：ロック中</span>
+                </div>
+                <p class="manual-mini-desc">右上の星ボタンでグループ3をロック。受付だけ誤操作なく入力できます。</p>
+              </div>
+              <div class="manual-booth-box">
+                <div class="manual-mini-title">★ OP・半券担当タブレットのおすすめ</div>
+                <div class="manual-booth-chips">
+                  <span class="manual-chip c-locked">☆ グループ1：ロック中</span>
+                  <span class="manual-chip c-gold">★ グループ3：入力 ON</span>
+                </div>
+                <p class="manual-mini-desc">グループ1をロックしても、定員残数やアラートは常にリアルタイム確認できます。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: Group 1 Reception -->
+          <div class="manual-step">
+            <div class="manual-step-head">
+              <span class="manual-step-tag is-orchid">STEP 2</span>
+              <h4 class="manual-step-title">受付の入力方法（グループ1：受付担当）</h4>
+            </div>
+            <div class="manual-flow-3">
+              <div class="manual-mini-card">
+                <div class="manual-mini-title">1. 公演枠を選ぶ</div>
+                <span class="manual-chip c-navy">8/21(土) 第1部（午前）</span>
+                <p class="manual-mini-desc">画面上部の4つの公演タブから、いま受付中の回をタップします。</p>
+              </div>
+              <div class="manual-mini-card">
+                <div class="manual-mini-title">2. 人数を合わせる</div>
+                <span class="manual-chip c-white">− ／ ＋ ステッパー</span>
+                <p class="manual-mini-desc">組数・子ども・保護者人数を「＋」「−」で調整します。</p>
+              </div>
+              <div class="manual-mini-card">
+                <div class="manual-mini-title">3. 紫のボタンを押す</div>
+                <span class="manual-chip c-orchid">✓ 受付を登録する</span>
+                <p class="manual-mini-desc">登録すると自動で「1」に戻り、材料費と全体資材120組残数が更新されます。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: Group 2 Alerts -->
+          <div class="manual-step">
+            <div class="manual-step-head">
+              <span class="manual-step-tag is-amber">STEP 3</span>
+              <h4 class="manual-step-title">定員アラートの色と「次の行動」（グループ2：定員25組）</h4>
+            </div>
+            <div class="manual-gauge-demo" aria-hidden="true">
+              <div style="width: 72%; background: #059669;">0〜19組：通常（緑）</div>
+              <div style="width: 18%; background: #d97706;">20〜24組</div>
+              <div style="width: 10%; background: #dc2626;">25〜</div>
+            </div>
+            <div class="manual-alert-list">
+              <div class="manual-alert-row is-ok">
+                <strong>【緑】0〜19組（通常受付中）</strong>：そのまま受付・ご案内を続けてください。
+              </div>
+              <div class="manual-alert-row is-caution">
+                <strong>【黄】20〜24組（残り5組以下・忠告）</strong>：整理券・案内声かけを強化してください／OP・認定証担当（Dさん）へ残数を共有してください。
+              </div>
+              <div class="manual-alert-row is-danger">
+                <strong>【赤】25組〜（定員到達・警告）</strong>：新規受付を停止し、キャンセル待ち案内へ切り替えてください／PMへ報告してください。
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: Group 3 Paid OP & Tenant -->
+          <div class="manual-step">
+            <div class="manual-step-head">
+              <span class="manual-step-tag is-teal">STEP 4</span>
+              <h4 class="manual-step-title">有料OP・協力テナント半券の記録（グループ3：ワンタップ）</h4>
+            </div>
+            <div class="manual-booth-grid">
+              <div class="manual-mini-card">
+                <div class="manual-mini-title">有料OP（1組 500円・上限目標100組）</div>
+                <div class="manual-booth-chips">
+                  <span class="manual-chip c-orange">＋ 有料OP あり</span>
+                  <span class="manual-chip c-white">− 有料OP なし</span>
+                </div>
+                <p class="manual-mini-desc">購入されたらオレンジの「あり」、購入されない場合も「なし」を押すと購入率が自動計算されます。</p>
+              </div>
+              <div class="manual-mini-card">
+                <div class="manual-mini-title">協力テナント半券（先着200名・50円引き）</div>
+                <div class="manual-booth-chips">
+                  <span class="manual-chip c-teal">飲食 ＋1</span>
+                  <span class="manual-chip c-indigo">物販 ＋1</span>
+                </div>
+                <p class="manual-mini-desc">回収した半券の区分をタップ。残り30名以下で黄色（忠告）、200名到達で赤（警告）に変わります。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 5: Mistakes & End-of-day Export -->
+          <div class="manual-step">
+            <div class="manual-step-head">
+              <span class="manual-step-tag is-red">STEP 5</span>
+              <h4 class="manual-step-title">間違えたときの直し方 ＆ 終了時の保存</h4>
+            </div>
+            <div class="manual-flow-3">
+              <div class="manual-mini-card">
+                <div class="manual-mini-title">すぐ1件戻す</div>
+                <span class="manual-chip c-navy">↶ 直前1件取消</span>
+                <p class="manual-mini-desc">右上のボタンで直前の1件を取り消せます（OP・半券は「−1 取消」でも可）。</p>
+              </div>
+              <div class="manual-mini-card">
+                <div class="manual-mini-title">履歴から選んで消す</div>
+                <span class="manual-chip c-red">🗑 履歴の削除</span>
+                <p class="manual-mini-desc">画面下部の「入力履歴一覧」から対象行だけ選んで削除できます。</p>
+              </div>
+              <div class="manual-mini-card">
+                <div class="manual-mini-title">終了後に提出する</div>
+                <span class="manual-chip c-gold">⬇ CSV出力</span>
+                <p class="manual-mini-desc">右上の「CSV出力」を押すとExcelでそのまま開ける集計表＋履歴を保存できます。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="manual-footer">
+          <button type="button" class="btn-modal-cancel" id="btnCloseManualModal">閉じる</button>
+          <button type="button" class="btn-modal-primary" id="btnDownloadManualPdf">
+            マニュアルをPDFで保存（A4・2枚）
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Course 7 Bilingual Submission Document PDF Modal -->
+    <div class="modal-backdrop" id="submissionModal" role="dialog" aria-modal="true" aria-labelledby="submissionModalTitle">
+      <div class="modal-dialog submission-dialog">
+        <div class="manual-header">
+          <div class="manual-header-title">
+            <div class="brand-mark" style="width: 42px; height: 42px;" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5C85B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="M12 18v-6" />
+                <path d="m9 15 3 3 3-3" />
+              </svg>
+            </div>
+            <div>
+              <h3 id="submissionModalTitle">提出用ドキュメントPDF（日本語版／英語版）</h3>
+              <div class="manual-header-sub">Google AI プロフェッショナル認定 コース7 成果物提出用（A4・各2枚）</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="submission-body">
+          <p class="submission-lead">
+            プリンター不要で、日本語版と英語版の提出用PDFをそれぞれ直接ダウンロードできます。URL欄に入力したアドレスは、<strong>省略なし・そのままクリックで開けるリンク＆文字コピー可能な等幅フォント</strong>でPDFに埋め込まれます。
+          </p>
+
+          <div class="submission-fields">
+            <div class="submission-field-row">
+              <label class="submission-field-label" for="submissionDemoUrl">デモWebアプリURL（任意・Publish後の公開URLなど）</label>
+              <input
+                type="url"
+                id="submissionDemoUrl"
+                class="submission-input"
+                placeholder="https://..."
+                autocomplete="off"
+              />
+            </div>
+            <div class="submission-field-row">
+              <label class="submission-field-label" for="submissionRepoUrl">GitHubリポジトリURL（任意）</label>
+              <input
+                type="url"
+                id="submissionRepoUrl"
+                class="submission-input"
+                placeholder="https://github.com/..."
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="submission-dl-grid">
+            <button type="button" id="btnDownloadSubmissionJa" class="btn-submission-dl btn-submission-ja">
+              <span class="btn-submission-dl-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>日本語版 PDF を保存</span>
+              </span>
+              <span class="btn-submission-dl-sub">HIROBA_Ops_Submission_JA.pdf (A4・2枚)</span>
+            </button>
+
+            <button type="button" id="btnDownloadSubmissionEn" class="btn-submission-dl btn-submission-en">
+              <span class="btn-submission-dl-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>English PDF Download</span>
+              </span>
+              <span class="btn-submission-dl-sub">HIROBA_Ops_Submission_EN.pdf (A4, 2p)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="submission-footer">
+          <button type="button" class="btn-modal-cancel" id="btnCloseSubmissionModal">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Stack -->
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="/src/opsApp.ts"></script>
+  </body>
+</html>
