@@ -1,7 +1,7 @@
 [README_JA.md.txt](https://github.com/user-attachments/files/36139228/README_JA.md.txt)
 # HIROBA Ops. — イベント運営カウンター＆リアルタイムダッシュボード
 
-- **最終実装版アプリURL（公開デモ）**：`[ここにPublish / Vercel / Netlify等の公開URLを貼り付け]`
+- **最終実装版アプリURL（公開デモ）**：`[https://hiroba-ops-qhlg4lkwt-konavroket.vercel.app]`
 - **ソースコード（GitHubリポジトリ）**：`[https://github.com/konavroket/hiroba-ops-app]`
 - **English Documentation**：[README_EN.md](./README_EN.md)
 
